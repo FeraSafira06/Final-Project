@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monstera Eatery — Cafe & Resto Bondowoso</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Great Vibes (untuk aksen sub-heading script ala Figma) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+    <!-- Font Awesome untuk Ikon -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        script: ['"Great Vibes"', 'cursive'],
+                    },
+                    colors: {
+                        monstera: {
+                            dark: '#14261C',
+                            green: '#1B5E3A',
+                            leaf: '#236B43',
+                            olive: '#3C5A2A',
+                            gold: '#997A2C',
+                            goldLight: '#B8973D',
+                            cream: '#F9FAF8',
+                            cardBorder: '#D5E2DA',
+                            footer: '#131614'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Kustomisasi Animasi & Scrollbar */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Animasi Halaman & Elemen */
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(27, 94, 58, 0.4); }
+            70% { box-shadow: 0 0 0 12px rgba(27, 94, 58, 0); }
+        }
+
+        .animate-page {
+            animation: fadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .animate-float {
+            animation: floatSlow 4.5s ease-in-out infinite;
+        }
+
+        .animate-pulse-glow {
+            animation: pulseGlow 2.5s infinite;
+        }
+
+        /* Pola Background Hero & Banner Daun Monstera */
+        .monstera-banner-bg {
+            background-color: #165934;
+            background-image: 
+                radial-gradient(circle at 18% 30%, rgba(42, 138, 84, 0.45) 0%, transparent 45%),
+                radial-gradient(circle at 82% 70%, rgba(15, 66, 37, 0.7) 0%, transparent 50%),
+                linear-gradient(135deg, #165934 0%, #114729 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Dekorasi Daun SVG Transparan */
+        .leaf-watermark {
+            position: absolute;
+            opacity: 0.12;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        /* Custom Scrollbar halus */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #236B43;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-white text-gray-800 antialiased">
+
+    <!-- =====================================================================
+         FLOATING MODE SWITCHER (Web Desktop & Admin)
+         ===================================================================== -->
+    <div class="fixed bottom-4 right-4 z-[999] flex flex-wrap items-center gap-2 bg-gray-900/95 backdrop-blur-md text-white px-3.5 py-2 rounded-full shadow-2xl border border-white/15 text-xs">
+        <span class="text-emerald-400 font-semibold hidden sm:inline"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Mode Tampilan:</span>
+        <button onclick="setViewportMode('desktop')" id="btn-mode-desktop" class="px-3 py-1.5 rounded-full bg-monstera-green text-white font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-desktop"></i> Web Desktop
+        </button>
+        <div class="h-4 w-[1px] bg-white/20 mx-0.5"></div>
+        <button onclick="toggleAdminPortal()" id="btn-mode-admin" class="px-3 py-1.5 rounded-full bg-monstera-gold hover:bg-amber-600 text-white font-semibold transition flex items-center gap-1.5">
+            <i class="fa-solid fa-user-shield"></i> <span id="admin-toggle-label">Panel Admin</span>
+        </button>
+    </div>
+
+    <!-- =====================================================================
+         TOAST NOTIFICATION (Pengganti alert() sesuai standar UI modern)
+         ===================================================================== -->
+    <div id="toast-container" class="fixed top-5 right-5 z-[1000] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         MAIN APP SHELL
+         ===================================================================== -->
+    <div id="app-shell" class="w-full min-h-screen flex flex-col bg-white transition-all duration-300">
+
+        <!-- =================================================================
+             BAGIAN 1: PUBLIC WEBSITE (6 HALAMAN SESUAI PDF 1)
+             ================================================================= -->
+        <div id="public-site-wrapper" class="flex-1 flex flex-col">
+
+            <!-- NAVBAR (Hitam Elegan sesuai PDF 1 Halaman 1-7) -->
+            <header class="sticky top-0 z-40 bg-[#121614]/95 backdrop-blur-md text-white border-b border-white/10">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-4">
+                    <!-- Logo Monstera Eatery -->
+                    <a href="#home" onclick="navigatePublic('home'); return false;" class="flex items-center gap-2.5 group shrink-0">
+                        <div class="w-9 h-9 rounded-full bg-monstera-green flex items-center justify-center text-white shadow-md group-hover:scale-105 transition">
+                            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+                            </svg>
+                        </div>
+                        <div class="leading-none">
+                            <span class="font-extrabold text-lg tracking-tight text-white">Monstera</span><span class="font-bold text-lg text-monstera-goldLight">Eatery</span>
+                        </div>
+                    </a>
+
+                    <!-- Navigasi Desktop -->
+                    <nav class="desktop-nav-links hidden md:flex items-center gap-7 text-sm font-medium">
+                        <button onclick="navigatePublic('home')" data-nav="home" class="nav-link text-monstera-goldLight font-semibold transition hover:text-monstera-goldLight">Home</button>
+                        <button onclick="navigatePublic('about')" data-nav="about" class="nav-link text-gray-200 transition hover:text-monstera-goldLight">About</button>
+                        <button onclick="navigatePublic('menu')" data-nav="menu" class="nav-link text-gray-200 transition hover:text-monstera-goldLight">Menu</button>
+                        <button onclick="navigatePublic('reservasi')" data-nav="reservasi" class="nav-link text-gray-200 transition hover:text-monstera-goldLight">Reservasi</button>
+                        <button onclick="navigatePublic('galeri')" data-nav="galeri" class="nav-link text-gray-200 transition hover:text-monstera-goldLight">Galeri</button>
+                    </nav>
+
+                    <!-- Kolom Pencarian "Cari hidangan Monstera..." sesuai PDF 1 -->
+                    <div class="desktop-search-bar hidden lg:flex items-center bg-white rounded-full px-4 py-1.5 w-64 shadow-inner">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs mr-2.5"></i>
+                        <input type="text" id="global-menu-search" onkeyup="handleGlobalSearch(this.value)" placeholder="Cari hidangan Monstera..." class="bg-transparent text-gray-800 text-xs w-full focus:outline-none placeholder-gray-400">
+                    </div>
+
+                    <!-- Tombol Hamburger Mobile -->
+                    <button onclick="toggleMobileDrawer()" class="mobile-menu-btn md:hidden flex items-center justify-center w-10 h-10 rounded-xl bg-white/10 text-white hover:bg-white/20 transition">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                </div>
+
+                <!-- Drawer Menu Mobile -->
+                <div id="mobile-drawer" class="hidden bg-[#171d1a] border-t border-white/10 px-5 py-4 space-y-2">
+                    <div class="flex items-center bg-white rounded-full px-3.5 py-2 mb-3">
+                        <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs mr-2"></i>
+                        <input type="text" onkeyup="handleGlobalSearch(this.value)" placeholder="Cari hidangan Monstera..." class="bg-transparent text-gray-800 text-xs w-full focus:outline-none">
+                    </div>
+                    <button onclick="navigatePublic('home'); toggleMobileDrawer()" class="block w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 text-sm font-medium">Home</button>
+                    <button onclick="navigatePublic('about'); toggleMobileDrawer()" class="block w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 text-sm font-medium">About</button>
+                    <button onclick="navigatePublic('menu'); toggleMobileDrawer()" class="block w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 text-sm font-medium">Menu</button>
+                    <button onclick="navigatePublic('reservasi'); toggleMobileDrawer()" class="block w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 text-sm font-medium">Reservasi</button>
+                    <button onclick="navigatePublic('galeri'); toggleMobileDrawer()" class="block w-full text-left py-2 px-3 rounded-lg hover:bg-white/10 text-sm font-medium">Galeri</button>
+                </div>
+            </header>
+
+            <!-- KONTEN UTAMA WEBSITE (Berganti Dinamis per Halaman) -->
+            <main id="public-pages-container" class="flex-1">
+
+                <!-- =========================================================
+                     PAGE 1: HOME (Sesuai PDF 1 Halaman 1)
+                     ========================================================= -->
+                <section id="page-home" class="public-page animate-page">
+                    <!-- Hero Section Hijau Daun Monstera -->
+                    <div class="monstera-banner-bg text-white py-14 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8">
+                        <!-- Dekorasi Daun -->
+                        <svg class="leaf-watermark w-72 h-72 -top-10 -left-10 rotate-45" viewBox="0 0 24 24" fill="currentColor"><path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/></svg>
+                        <svg class="leaf-watermark w-96 h-96 -bottom-16 right-10 -rotate-12" viewBox="0 0 24 24" fill="currentColor"><path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/></svg>
+
+                        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center relative z-10">
+                            <!-- Kolom Kiri Hero -->
+                            <div class="lg:col-span-6 space-y-5">
+                                <p class="font-script text-2xl sm:text-3xl text-emerald-200 tracking-wide">Selamat Datang di Monstera Cafe</p>
+                                <h1 class="hero-title text-3xl sm:text-5xl font-extrabold leading-tight tracking-tight">
+                                    Sajian Istimewa,<br>
+                                    Suasana Penuh Cerita
+                                </h1>
+                                <p class="text-emerald-100/90 text-sm sm:text-base max-w-lg leading-relaxed">
+                                    Nikmati ragam hidangan lezat dalam suasana kafe yang nyaman dan asri.
+                                </p>
+                                <div class="flex flex-wrap items-center gap-3.5 pt-2">
+                                    <button onclick="navigatePublic('reservasi')" class="px-6 py-3 rounded-xl bg-monstera-gold hover:bg-monstera-goldLight text-white font-semibold text-sm shadow-lg transition transform hover:-translate-y-0.5">
+                                        Reservasi Meja
+                                    </button>
+                                    <button onclick="navigatePublic('menu')" class="px-6 py-3 rounded-xl border border-white/60 hover:bg-white hover:text-monstera-green text-white font-semibold text-sm transition">
+                                        Lihat Menu
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Kolom Kanan Hero: satu foto utama seperti desain referensi -->
+                            <div class="lg:col-span-6 flex justify-center lg:justify-end">
+                                <div class="w-full max-w-md h-[300px] sm:h-[380px] rounded-2xl overflow-hidden shadow-2xl border-4 border-white/20">
+                                    <img src="redesain/Home About Drink.jpg.jpeg" onerror="this.src='https://placehold.co/700x500/1B5E3A/ffffff?text=Monstera+Eatery'" alt="Tampak depan Cafe Monstera" class="w-full h-full object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: About Us (Home) -->
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                            <!-- Kolase Foto About Us: minuman dan interior cafe seperti desain referensi -->
+                            <div class="lg:col-span-6 relative min-h-[360px] sm:min-h-[420px]">
+                                <div class="relative w-full max-w-[600px] h-[360px] sm:h-[420px] mx-auto">
+                                    <div class="absolute top-0 left-0 w-[68%] h-[82%] rounded-2xl overflow-hidden shadow-xl">
+                                        <img src="redesain/Home About us1.jpg.png" onerror="this.src='https://placehold.co/500x500/1B5E3A/ffffff?text=Minuman+Monstera'" alt="Minuman khas Cafe Monstera" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                                    </div>
+                                    <div class="absolute bottom-0 right-0 w-[58%] h-[58%] rounded-2xl overflow-hidden shadow-xl border-4 border-white">
+                                        <img src="redesain/Home About us2.jpg.jpeg" onerror="this.src='https://placehold.co/500x400/236B43/ffffff?text=Interior+Monstera'" alt="Interior Cafe Monstera" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Teks Kanan About Us -->
+                            <div class="lg:col-span-6 space-y-5">
+                                <span class="font-script text-2xl text-monstera-green">About us</span>
+                                <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 leading-snug">
+                                    Tumbuh dari Langkah Kecil<br>
+                                    Menjadi Ruang Penuh Cerita
+                                </h2>
+                                <p class="text-gray-600 text-sm sm:text-base leading-relaxed">
+                                    Berawal dari langkah sederhana memanfaatkan sudut ruang usaha, Monstera Eatery terus berinovasi melewati berbagai fase perjalanan. Kini kami hadir sebagai ruang bersantap yang memadukan suasana asri dengan ragam hidangan lezat untuk menemani setiap momen kebersamaan.
+                                </p>
+                                <ul class="space-y-3 pt-1 text-sm font-medium text-gray-700">
+                                    <li class="flex items-center gap-3">
+                                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-monstera-green flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></span>
+                                        Tumbuh dari Kreativitas & Inovasi Usaha
+                                    </li>
+                                    <li class="flex items-center gap-3">
+                                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-monstera-green flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></span>
+                                        Ruang Nyaman dari Pemanfaatan Berkelanjutan
+                                    </li>
+                                    <li class="flex items-center gap-3">
+                                        <span class="w-5 h-5 rounded-full bg-emerald-100 text-monstera-green flex items-center justify-center text-xs"><i class="fa-solid fa-check"></i></span>
+                                        Sajian Lengkap untuk Bersantap & Berbagi Cerita
+                                    </li>
+                                </ul>
+                                <div class="pt-3">
+                                    <button onclick="navigatePublic('about')" class="px-6 py-3 rounded-xl bg-monstera-green hover:bg-monstera-leaf text-white font-semibold text-sm shadow-md transition inline-flex items-center gap-2">
+                                        Baca Cerita Kami <i class="fa-solid fa-arrow-right text-xs"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Menu Category (8 Kategori mengitari Foto Center sesuai PDF 1 Hal 1) -->
+                    <div class="bg-[#F8FAF9] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-y border-gray-100">
+                        <div class="max-w-7xl mx-auto">
+                            <div class="text-center max-w-2xl mx-auto mb-14 space-y-2">
+                                <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900">Menu Category</h2>
+                                <p class="text-gray-500 text-sm sm:text-base">
+                                    Jelajahi ragam pilihan makanan berat yang mengenyangkan, camilan gurih, hingga minuman segar di Cafe Monstera
+                                </p>
+                            </div>
+
+                            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+                                <!-- 4 Kategori Kiri -->
+                                <div class="lg:col-span-4 space-y-6">
+                                    <div onclick="goToMenuCategory('Makanan')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-monstera-green/40 transition flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-monstera-green flex items-center justify-center shrink-0 group-hover:bg-monstera-green group-hover:text-white transition">
+                                            <i class="fa-solid fa-utensils"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-gray-900 group-hover:text-monstera-green transition">Makanan</h3>
+                                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Aneka hidangan berat mengenyangkan mulai dari Steak, Hot Plate, Ramen, Bento, hingga Nasi Goreng dan Ayam Geprek</p>
+                                        </div>
+                                    </div>
+
+                                    <div onclick="goToMenuCategory('Minuman')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-monstera-green/40 transition flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-monstera-green flex items-center justify-center shrink-0 group-hover:bg-monstera-green group-hover:text-white transition">
+                                            <i class="fa-solid fa-martini-glass-citrus"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-gray-900 group-hover:text-monstera-green transition">Minuman</h3>
+                                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Ragam pelepas dahaga segar mulai dari Sparkling Soda, Splash Fruit, Yakult Series, Jus Buah, hingga Cincau Hijau</p>
+                                        </div>
+                                    </div>
+
+                                    <div onclick="goToMenuCategory('Snacks')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-monstera-green/40 transition flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-monstera-green flex items-center justify-center shrink-0 group-hover:bg-monstera-green group-hover:text-white transition">
+                                            <i class="fa-solid fa-burger"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-gray-900 group-hover:text-monstera-green transition">Snacks</h3>
+                                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Camilan gurih teman nongkrong seperti Mini Pizza, Burger, Platter 3in1, Roti Bakar, Pisang Goreng, dan Baso Aci</p>
+                                        </div>
+                                    </div>
+
+                                    <div onclick="goToMenuCategory('Dessert')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-monstera-green/40 transition flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-monstera-green flex items-center justify-center shrink-0 group-hover:bg-monstera-green group-hover:text-white transition">
+                                            <i class="fa-solid fa-ice-cream"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-gray-900 group-hover:text-monstera-green transition">Dessert</h3>
+                                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Hidangan penutup manis yang memanjakan lidah, mulai dari 16 varian rasa Original Gelato, Waffle, hingga Croffle.</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Gambar Tengah: Home Category center.png.png -->
+                                <div class="lg:col-span-4 flex justify-center">
+                                    <div class="relative w-72 sm:w-80 h-96 rounded-3xl overflow-hidden shadow-2xl border-4 border-white">
+                                        <img src="redesain/Home Category center.png.png" onerror="this.src='https://placehold.co/400x520/1B5E3A/ffffff?text=ME+Coffee+Monstera'" alt="ME Coffee Monstera" class="w-full h-full object-cover">
+                                        <div class="absolute bottom-4 inset-x-4 bg-white/95 backdrop-blur-sm rounded-2xl p-3 text-center shadow-lg">
+                                            <span class="text-xs font-bold text-monstera-green uppercase tracking-wider">Signature Series</span>
+                                            <p class="text-sm font-extrabold text-gray-900">ME Coffee & Eatery</p>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- 4 Kategori Kanan -->
+                                <div class="lg:col-span-4 space-y-6">
+                                    <div onclick="goToMenuCategory('Dimsum')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-monstera-green/40 transition flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-monstera-green flex items-center justify-center shrink-0 group-hover:bg-monstera-green group-hover:text-white transition">
+                                            <i class="fa-solid fa-bowl-rice"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-gray-900 group-hover:text-monstera-green transition">Dimsum</h3>
+                                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Sajian dimsum hangat dengan pilihan Siomay Mozarella, Ayam Udang, Mercon, Kepiting, hingga Dimsum Saus Mentai.</p>
+                                        </div>
+                                    </div>
+
+                                    <div onclick="goToMenuCategory('Coffe')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-monstera-green/40 transition flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-monstera-green flex items-center justify-center shrink-0 group-hover:bg-monstera-green group-hover:text-white transition">
+                                            <i class="fa-solid fa-mug-hot"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-gray-900 group-hover:text-monstera-green transition">Coffe</h3>
+                                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Racikan kopi pilihan dari biji kopi Ijen & blend berkualitas, mulai dari Kopi Susu Aren, Latte, hingga Manual Brew.</p>
+                                        </div>
+                                    </div>
+
+                                    <div onclick="goToMenuCategory('Non Coffe')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-monstera-green/40 transition flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-monstera-green flex items-center justify-center shrink-0 group-hover:bg-monstera-green group-hover:text-white transition">
+                                            <i class="fa-solid fa-glass-water"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-gray-900 group-hover:text-monstera-green transition">Non-Coffe</h3>
+                                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Varian minuman creamy non-kopi dengan Coconut Milk, serta Korean Milk yang lembut dan menyegarkan.</p>
+                                        </div>
+                                    </div>
+
+                                    <div onclick="goToMenuCategory('Matcha & Tea')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-monstera-green/40 transition flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-emerald-50 text-monstera-green flex items-center justify-center shrink-0 group-hover:bg-monstera-green group-hover:text-white transition">
+                                            <i class="fa-solid fa-leaf"></i>
+                                        </div>
+                                        <div>
+                                            <h3 class="font-bold text-gray-900 group-hover:text-monstera-green transition">Matcha & Tea</h3>
+                                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">Perpaduan seri Matcha Mania yang creamy serta seduhan teh premium ME-CHA Special Tea dan Iced Fruit Tea.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Why Choose Us (Home) -->
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                            <!-- Foto Kiri + Floating Review Card Alen Barg -->
+                            <div class="lg:col-span-6 relative">
+                                <div class="rounded-3xl overflow-hidden shadow-2xl h-[360px] sm:h-[420px]">
+                                    <img src="redesain/Why Choose us.png.jpeg" onerror="this.src='https://placehold.co/600x450/1B5E3A/ffffff?text=Suasana+Outdoor+Story+With+Me'" alt="Why Choose Us Monstera" class="w-full h-full object-cover">
+                                </div>
+                                <!-- Kartu Testimoni Melayang (Alen Barg) -->
+                                <div class="bg-white rounded-2xl p-5 shadow-xl border border-gray-100 max-w-sm sm:ml-8 -mt-14 relative z-10">
+                                    <div class="flex items-center justify-between mb-2">
+                                        <h4 class="font-bold text-gray-900 text-sm">Alen Barg</h4>
+                                        <div class="text-amber-400 text-xs">
+                                            <i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i><i class="fa-solid fa-star"></i>
+                                        </div>
+                                    </div>
+                                    <p class="text-xs text-gray-600 leading-relaxed">
+                                        "Nugas atau kumpul bareng keluarga jadi lebih tenang karena ruangannya adem dan bebas asap rokok. Porsi makanan beratnya bikin kenyang dan harganya pas di kantong mahasiswa!"
+                                    </p>
+                                </div>
+                            </div>
+
+                            <!-- Teks Kanan Why Choose Us -->
+                            <div class="lg:col-span-6 space-y-5">
+                                <span class="font-script text-2xl text-monstera-green">Why Choose us</span>
+                                <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 leading-snug">
+                                    Santap Lezat, Suasana<br>
+                                    Sejuk & Nyaman
+                                </h2>
+                                <p class="text-gray-600 text-sm leading-relaxed">
+                                    Cafe Monstera hadir sebagai pilihan utama tempat nongkrong, nugas, dan berkumpul bersama keluarga. Kami menyediakan area indoor ber-AC yang bebas asap rokok, susunan meja yang lega, serta pilihan menu makanan berat dan kopi berkualitas dengan harga terjangkau.
+                                </p>
+
+                                <div class="space-y-4 pt-2">
+                                    <div class="flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-monstera-green text-white flex items-center justify-center shrink-0 shadow-md">
+                                            <i class="fa-solid fa-snowflake"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-gray-900 text-sm">Indoor AC Bebas Asap Rokok</h4>
+                                            <p class="text-xs text-gray-500 mt-1">Ruangan sejuk nyaman tanpa gangguan asap rokok, cocok untuk nugas, bekerja, maupun kumpul keluarga.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-monstera-gold text-white flex items-center justify-center shrink-0 shadow-md">
+                                            <i class="fa-solid fa-utensils"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-gray-900 text-sm">Makanan & Minuman Lezat Mengenyangkan</h4>
+                                            <p class="text-xs text-gray-500 mt-1">Menyediakan ragam eatery andalan mulai dari Chicken Crispy Steak, Hot Plate, hingga aneka camilan dan gelato yang siap memanjakan lidah.</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-start gap-4">
+                                        <div class="w-11 h-11 rounded-xl bg-monstera-green text-white flex items-center justify-center shrink-0 shadow-md">
+                                            <i class="fa-solid fa-plug-circle-bolt"></i>
+                                        </div>
+                                        <div>
+                                            <h4 class="font-bold text-gray-900 text-sm">Fasilitas Lengkap & Ramah Kantong</h4>
+                                            <p class="text-xs text-gray-500 mt-1">Dilengkapi colokan listrik, area tempat duduk lega, serta harga yang ramah di kantong pelajar, mahasiswa, dan keluarga.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Our Favorites Menu (Sesuai PDF 1 Hal 1 dengan Tab Kategori & 6 Kartu Produk) -->
+                    <div class="bg-[#F8FAF9] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-gray-100">
+                        <div class="max-w-7xl mx-auto">
+                            <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+                                <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900">Our Favorites Menu</h2>
+                                <p class="text-gray-500 text-sm">Rekomendasi hidangan terenak dan paling diminati di Cafe Monstera Bondowoso</p>
+                            </div>
+
+                            <!-- Kategori di sisi kiri dan kartu foto menu di sisi kanan -->
+                            <div class="grid grid-cols-1 lg:grid-cols-[150px_minmax(0,1fr)] gap-5 items-start">
+                                <div id="home-fav-tabs" class="flex flex-wrap lg:flex-col gap-2">
+                                    <!-- Diisi via JS agar aktif & bisa filter -->
+                                </div>
+                                <div id="home-fav-grid" class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+                                    <!-- Diisi via JS dengan foto asli dari redesain/ -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Meet Our Team (4 Anggota sesuai PDF 1 Hal 1) -->
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+                        <div class="text-center max-w-2xl mx-auto mb-12 space-y-2">
+                            <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900">Meet our team</h2>
+                            <p class="text-gray-500 text-sm">Orang-orang berdedikasi yang siap menyajikan hidangan lezat dan pengalaman terbaik Anda di Cafe Monstera</p>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                            <!-- Card 1: Bulbul Hassan -->
+                            <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md hover:shadow-xl transition group text-center">
+                                <div class="h-64 overflow-hidden bg-gray-100">
+                                    <img src="redesain/Bulbul Hassan.png.png" onerror="this.src='https://placehold.co/300x320/1B5E3A/ffffff?text=Bulbul+Hassan'" alt="Bulbul Hassan" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold text-gray-900">Bulbul Hassan</h3>
+                                    <p class="text-xs text-monstera-green font-semibold mt-0.5">Chef</p>
+                                </div>
+                            </div>
+
+                            <!-- Card 2: Jorina Begum -->
+                            <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md hover:shadow-xl transition group text-center">
+                                <div class="h-64 overflow-hidden bg-gray-100">
+                                    <img src="redesain/Jorina Begum.png.png" onerror="this.src='https://placehold.co/300x320/1B5E3A/ffffff?text=Jorina+Begum'" alt="Jorina Begum" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold text-gray-900">Jorina Begum</h3>
+                                    <p class="text-xs text-monstera-green font-semibold mt-0.5">Kasir</p>
+                                </div>
+                            </div>
+
+                            <!-- Card 3: M.Mohammad Nur -->
+                            <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md hover:shadow-xl transition group text-center">
+                                <div class="h-64 overflow-hidden bg-gray-100">
+                                    <img src="redesain/M.Mohammad Nur.png.png" onerror="this.src='https://placehold.co/300x320/1B5E3A/ffffff?text=M.Mohammad+Nur'" alt="M.Mohammad Nur" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold text-gray-900">M.Mohammad Nur</h3>
+                                    <p class="text-xs text-monstera-green font-semibold mt-0.5">Manajer</p>
+                                </div>
+                            </div>
+
+                            <!-- Card 4: Herry Budi Suyono -->
+                            <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md hover:shadow-xl transition group text-center">
+                                <div class="h-64 overflow-hidden bg-gray-100">
+                                    <img src="redesain/Herry Budi Suyono.png.png" onerror="this.src='https://placehold.co/300x320/1B5E3A/ffffff?text=Herry+Budi+Suyono'" alt="Herry Budi Suyono" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                                </div>
+                                <div class="p-4">
+                                    <h3 class="font-bold text-gray-900">Herry Budi Suyono</h3>
+                                    <p class="text-xs text-monstera-green font-semibold mt-0.5">Founder & Owner</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section: Ulasan Pengunjung / Kata Pelanggan Setia (Sesuai PDF 1 Hal 1) -->
+                    <div class="bg-[#F8FAF9] py-16 sm:py-24 px-4 sm:px-6 lg:px-8 border-t border-gray-100">
+                        <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                            <div class="lg:col-span-6 space-y-5">
+                                <span class="font-script text-2xl text-monstera-green">Ulasan Pengunjung</span>
+                                <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900">Kata Pelanggan Setia</h2>
+                                <div class="text-4xl text-monstera-gold font-serif leading-none">“</div>
+
+                                <!-- Slider Testimoni Dinamis (Sinkron dengan Admin Kelola Testimoni) -->
+                                <div id="home-testimonial-box" class="space-y-4">
+                                    <p id="testi-quote" class="text-gray-600 text-sm sm:text-base leading-relaxed italic">
+                                        Tempat nongkrong paling nyaman di Bondowoso! Ruangan indoor-nya ber-AC, sejuk, dan yang paling penting bebas asap rokok jadi tenang banget pas nugas atau kumpul bareng keluarga. Porsi makanan beratnya mengenyangkan dan harganya pas di kantong mahasiswa.
+                                    </p>
+                                    <div class="flex items-center justify-between pt-2">
+                                        <div class="flex items-center gap-3">
+                                            <div class="w-11 h-11 rounded-full bg-monstera-green text-white font-bold flex items-center justify-center" id="testi-avatar">W</div>
+                                            <div>
+                                                <h4 id="testi-author" class="font-bold text-gray-900 text-sm">William carry</h4>
+                                                <p id="testi-role" class="text-xs text-gray-500">Mahasiswa</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button onclick="prevTestimonial()" class="w-9 h-9 rounded-full border border-gray-300 hover:bg-monstera-green hover:text-white hover:border-monstera-green flex items-center justify-center transition">
+                                                <i class="fa-solid fa-arrow-left text-xs"></i>
+                                            </button>
+                                            <button onclick="nextTestimonial()" class="w-9 h-9 rounded-full bg-monstera-green text-white hover:bg-monstera-leaf flex items-center justify-center transition">
+                                                <i class="fa-solid fa-arrow-right text-xs"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Foto Kanan: Sebelah Kta Pelanggan Setia.pg.jpeg -->
+                            <div class="lg:col-span-6">
+                                <div class="rounded-3xl overflow-hidden shadow-2xl h-80 sm:h-96 border-4 border-white">
+                                    <img src="redesain/Sebelah Kta Pelanggan Setia.pg.jpeg" onerror="this.src='https://placehold.co/600x420/165934/ffffff?text=Suasana+Malam+Monstera'" alt="Pelanggan Setia Monstera" class="w-full h-full object-cover">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     PAGE 2: ABOUT US (Sesuai PDF 1 Halaman 2)
+                     ========================================================= -->
+                <section id="page-about" class="public-page hidden animate-page">
+                    <!-- Banner Header Hijau -->
+                    <div class="monstera-banner-bg text-white py-14 sm:py-20 text-center px-4">
+                        <h1 class="text-3xl sm:text-5xl font-extrabold">About Us</h1>
+                        <p class="text-xs sm:text-sm text-emerald-200 mt-2">
+                            <span onclick="navigatePublic('home')" class="cursor-pointer hover:underline">Home</span> &gt; <span class="text-monstera-goldLight font-semibold">About</span>
+                        </p>
+                    </div>
+
+                    <!-- Section 1: About Us Detail -->
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                            <div class="lg:col-span-5">
+                                <div class="rounded-3xl overflow-hidden shadow-xl h-80 sm:h-96">
+                                    <img src="redesain/About Us.png.png" onerror="this.src='https://placehold.co/500x420/1B5E3A/ffffff?text=About+Monstera'" alt="About Us Monstera" class="w-full h-full object-cover">
+                                </div>
+                            </div>
+                            <div class="lg:col-span-7 space-y-4">
+                                <span class="font-script text-2xl text-monstera-green">About us</span>
+                                <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900 leading-tight">
+                                    Makanan adalah bagian penting dari pola makan yang seimbang
+                                </h2>
+                                <p class="text-gray-600 text-sm leading-relaxed">
+                                    Di dapur kami, kenikmatan dan nutrisi selalu berjalan beriringan. Kami menyajikan beragam hidangan bernutrisi, mulai dari sup sayur segar, taco kaya bumbu, hingga camilan gurih yang diracik langsung dari bahan-bahan alami berkualitas. Setiap porsi disiapkan secara khusus untuk memastikan Anda mendapatkan asupan harian yang optimal tanpa pernah mengorbankan kelezatan. Nikmati waktu bersantai Anda dengan tenang sambil menjaga pola hidup yang sehat lewat sajian kami yang lezat dan seimbang.
+                                </p>
+                                <div class="flex flex-wrap items-center gap-4 pt-3">
+                                    <button onclick="navigatePublic('menu')" class="px-6 py-3 rounded-xl bg-monstera-green hover:bg-monstera-leaf text-white font-semibold text-sm shadow-md transition">
+                                        Lihat Selengkapnya
+                                    </button>
+                                    <button onclick="openVideoModal()" class="flex items-center gap-3 text-gray-800 hover:text-monstera-green font-semibold text-sm transition">
+                                        <span class="w-11 h-11 rounded-full bg-monstera-green text-white flex items-center justify-center shadow-md">
+                                            <i class="fa-solid fa-play ml-0.5"></i>
+                                        </span>
+                                        Lihat Vidio
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Kenapa Pilih Kita -->
+                    <div class="bg-[#F8FAF9] py-16 px-4 sm:px-6 lg:px-8 border-y border-gray-100">
+                        <div class="max-w-7xl mx-auto">
+                            <div class="text-center max-w-2xl mx-auto mb-10 space-y-2">
+                                <h2 class="text-2xl sm:text-4xl font-extrabold text-gray-900">Kenapa Pilih Kita</h2>
+                                <p class="text-gray-500 text-sm">
+                                    Kami berkomitmen menyajikan pengalaman kuliner yang tak terlupakan. Dengan memadukan bahan-bahan segar berkualitas tinggi dan resep pilihan, kami hadir untuk memanjakan lidah Anda dalam setiap gigitan dan memastikan setiap kunjungan Anda berkesan.
+                                </p>
+                            </div>
+
+                            <!-- Banner Foto Kenapa Pilih Kita.png.jpeg -->
+                            <div class="rounded-3xl overflow-hidden shadow-xl h-64 sm:h-96 mb-12">
+                                <img src="redesain/Kenapa Pilih Kita.png.jpeg" onerror="this.src='https://placehold.co/1100x420/1B5E3A/ffffff?text=Suasana+Cafe+Monstera'" alt="Kenapa Pilih Kita" class="w-full h-full object-cover">
+                            </div>
+
+                            <!-- 3 Keunggulan -->
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-8 text-center">
+                                <div class="bg-white p-7 rounded-2xl shadow-sm border border-gray-100 space-y-3">
+                                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-monstera-green flex items-center justify-center mx-auto text-2xl">
+                                        <i class="fa-solid fa-hat-chef"></i><i class="fa-solid fa-user-tie"></i>
+                                    </div>
+                                    <h3 class="font-bold text-lg text-gray-900">Chef Terbaik</h3>
+                                    <p class="text-xs text-gray-500 leading-relaxed">Hidangan Anda diracik langsung oleh koki profesional dan berpengalaman kami yang menaruh cinta, dedikasi, serta standar tinggi dalam setiap proses memasak.</p>
+                                </div>
+
+                                <div class="bg-white p-7 rounded-2xl shadow-sm border border-gray-100 space-y-3">
+                                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-monstera-green flex items-center justify-center mx-auto text-2xl">
+                                        <i class="fa-solid fa-mug-saucer"></i>
+                                    </div>
+                                    <h3 class="font-bold text-lg text-gray-900">120 Hidangan</h3>
+                                    <p class="text-xs text-gray-500 leading-relaxed">Nikmati kebebasan mengeksplorasi selera dengan lebih dari 120 variasi menu makanan dan minuman lezat yang siap memenuhi apapun keinginan kuliner Anda hari ini.</p>
+                                </div>
+
+                                <div class="bg-white p-7 rounded-2xl shadow-sm border border-gray-100 space-y-3">
+                                    <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-monstera-green flex items-center justify-center mx-auto text-2xl">
+                                        <i class="fa-solid fa-seedling"></i>
+                                    </div>
+                                    <h3 class="font-bold text-lg text-gray-900">Lingkungan Bersih</h3>
+                                    <p class="text-xs text-gray-500 leading-relaxed">Kami senantiasa menjaga standar kebersihan dan sanitasi tertinggi di setiap sudut area kafe, memberikan Anda kenyamanan dan ketenangan maksimal saat bersantap.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Tim Anggota & Apa Kata Pendiri Kami -->
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
+                        <!-- Tim Anggota -->
+                        <div>
+                            <div class="text-center max-w-xl mx-auto mb-10">
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Tim Anggota</h2>
+                                <p class="text-xs sm:text-sm text-gray-500 mt-2">Orang-orang berdedikasi yang siap menyajikan hidangan lezat dan pengalaman terbaik Anda di Cafe Monstera</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                                <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md text-center">
+                                    <img src="redesain/Bulbul Hassan.png.png" class="w-full h-60 object-cover" alt="Bulbul Hassan">
+                                    <div class="p-4"><h4 class="font-bold text-gray-900">Bulbul Hassan</h4><p class="text-xs text-monstera-green">Chef</p></div>
+                                </div>
+                                <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md text-center">
+                                    <img src="redesain/Jorina Begum.png.png" class="w-full h-60 object-cover" alt="Jorina Begum">
+                                    <div class="p-4"><h4 class="font-bold text-gray-900">Jorina Begum</h4><p class="text-xs text-monstera-green">Kasir</p></div>
+                                </div>
+                                <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md text-center">
+                                    <img src="redesain/M.Mohammad Nur.png.png" class="w-full h-60 object-cover" alt="M.Mohammad Nur">
+                                    <div class="p-4"><h4 class="font-bold text-gray-900">M.Mohammad Nur</h4><p class="text-xs text-monstera-green">Manajer</p></div>
+                                </div>
+                                <div class="bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-md text-center">
+                                    <img src="redesain/Herry Budi Suyono.png.png" class="w-full h-60 object-cover" alt="Herry Budi Suyono">
+                                    <div class="p-4"><h4 class="font-bold text-gray-900">Herry Budi Suyono</h4><p class="text-xs text-monstera-green">Founder & Owner</p></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Apa Kata Pendiri Kami -->
+                        <div class="max-w-3xl mx-auto bg-white rounded-3xl p-8 sm:p-10 shadow-xl border border-gray-100 text-center space-y-4">
+                            <span class="font-script text-2xl text-monstera-green">Testimoni</span>
+                            <h3 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Apa Kata Pendiri kami</h3>
+                            <img src="redesain/Herry Budi Suyono.png.png" alt="Herry Budi Suyono" class="w-20 h-20 rounded-full object-cover mx-auto border-4 border-emerald-100 shadow">
+                            <div class="text-3xl text-monstera-gold font-serif">“</div>
+                            <p class="text-gray-600 text-sm sm:text-base leading-relaxed italic">
+                                Cafe Monstera adalah wujud dari perjalanan kreatif dan komitmen kami dalam menghadirkan ruang kumpul yang inspiratif. Melalui keharmonisan desain ruang yang unik, dan pelayanan hangat, kami bertujuan menjadi tempat terbaik bagi Anda untuk berbagi cerita, berkolaborasi, dan menikmati momen berharga.
+                            </p>
+                            <div>
+                                <h4 class="font-bold text-gray-900">Herry Budi Suyono</h4>
+                                <p class="text-xs text-gray-500">Pendiri</p>
+                            </div>
+                        </div>
+
+                        <!-- Our Food Menu Preview (4 Item + Tombol View sesuai PDF 1 Hal 2) -->
+                        <div class="max-w-4xl mx-auto">
+                            <div class="text-center mb-8">
+                                <h3 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Our Food Menu</h3>
+                                <p class="text-xs text-gray-500 mt-1">Nikmati beragam pilihan hidangan autentik berkualitas tinggi yang diracik dari bahan-bahan segar pilihan terbaik.</p>
+                            </div>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div class="border-b border-gray-200 pb-4 flex justify-between items-start gap-4">
+                                    <div>
+                                        <h4 class="font-bold text-gray-900">Ayam Wangi</h4>
+                                        <p class="text-xs text-gray-500 mt-1">Ayam goreng rempah khas dengan aroma harum bumbu pilihan yang meresap hingga ke dalam daging.</p>
+                                    </div>
+                                    <span class="font-extrabold text-monstera-gold">25k</span>
+                                </div>
+                                <div class="border-b border-gray-200 pb-4 flex justify-between items-start gap-4">
+                                    <div>
+                                        <h4 class="font-bold text-gray-900">Sego Endok Jomblo</h4>
+                                        <p class="text-xs text-gray-500 mt-1">Nasi hangat disajikan dengan telur dadar gurih dan cocolan sambal khas yang mantap.</p>
+                                    </div>
+                                    <span class="font-extrabold text-monstera-gold">15k</span>
+                                </div>
+                                <div class="border-b border-gray-200 pb-4 flex justify-between items-start gap-4">
+                                    <div>
+                                        <h4 class="font-bold text-gray-900">Ayam Hitam</h4>
+                                        <p class="text-xs text-gray-500 mt-1">Olahan ayam dengan bumbu rempah hitam pekat yang gurih, meresap, dan kaya rasa.</p>
+                                    </div>
+                                    <span class="font-extrabold text-monstera-gold">27k</span>
+                                </div>
+                                <div class="border-b border-gray-200 pb-4 flex justify-between items-start gap-4">
+                                    <div>
+                                        <h4 class="font-bold text-gray-900">Sego Endok Cumi Ijo</h4>
+                                        <p class="text-xs text-gray-500 mt-1">Nasi hangat, telur, dan tumisan cumi segar sambal cabai hijau yang pedas segar.</p>
+                                    </div>
+                                    <span class="font-extrabold text-monstera-gold">24k</span>
+                                </div>
+                            </div>
+                            <div class="text-center mt-8">
+                                <button onclick="navigatePublic('menu')" class="px-7 py-2.5 rounded-xl border border-monstera-green text-monstera-green hover:bg-monstera-green hover:text-white font-semibold text-sm transition">
+                                    View
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     PAGE 3: OUR MENU (Sesuai PDF 1 Halaman 3 & 4 — 8 Kategori + Foto Menu)
+                     ========================================================= -->
+                <section id="page-menu" class="public-page hidden animate-page">
+                    <!-- Banner Header Hijau -->
+                    <div class="monstera-banner-bg text-white py-14 sm:py-20 text-center px-4">
+                        <h1 class="text-3xl sm:text-5xl font-extrabold">Our Menu</h1>
+                        <p class="text-xs sm:text-sm text-emerald-200 mt-2">
+                            <span onclick="navigatePublic('home')" class="cursor-pointer hover:underline">Home</span> &gt; <span class="text-monstera-goldLight font-semibold">Menu</span>
+                        </p>
+                    </div>
+
+                    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 space-y-16">
+                        <!-- Filter Kategori Cepat & Info Pencarian -->
+                        <div class="flex flex-wrap items-center justify-between gap-4 bg-[#F8FAF9] p-4 rounded-2xl border border-gray-100">
+                            <div id="menu-page-filter-pills" class="flex flex-wrap gap-2">
+                                <!-- Diisi via JS -->
+                            </div>
+                            <div class="relative w-full sm:w-64">
+                                <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                <input type="text" id="menu-page-search" onkeyup="renderMenuPageSections()" placeholder="Filter nama menu..." class="w-full pl-9 pr-4 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:border-monstera-green">
+                            </div>
+                        </div>
+
+                        <!-- Container 8 Blok Kategori (Makanan, Minuman, Snacks, Dimsum, Coffe, Non Coffe, Dessert, Matcha & Tea) -->
+                        <div id="our-menu-sections-container" class="space-y-16">
+                            <!-- Diisi via JS persis seperti layout zigzag PDF 1 Hal 3 & 4 -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     PAGE 4: RESERVASI (Sesuai PDF 1 Halaman 5)
+                     ========================================================= -->
+                <section id="page-reservasi" class="public-page hidden animate-page">
+                    <div class="monstera-banner-bg text-white py-14 sm:py-20 text-center px-4">
+                        <h1 class="text-3xl sm:text-5xl font-extrabold">Reservasi</h1>
+                        <p class="text-xs sm:text-sm text-emerald-200 mt-2">
+                            <span onclick="navigatePublic('home')" class="cursor-pointer hover:underline">Home</span> &gt; <span class="text-monstera-goldLight font-semibold">Reservasi</span>
+                        </p>
+                    </div>
+
+                    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-16">
+                        <div class="text-center max-w-xl mx-auto mb-10 space-y-2">
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight">RESERVASI & PESAN MENU</h2>
+                            <p class="text-gray-500 text-xs sm:text-sm leading-relaxed">
+                                Silahkan pesan tempat dan menu di Monstera Eatery Cafe. Dimohon untuk melakukan reservasi sehari (1x24jam) sebelumnya
+                            </p>
+                        </div>
+
+                        <!-- Form Card Border Hijau Lembut sesuai PDF 1 Hal 5 -->
+                        <form onsubmit="submitReservation(event)" class="bg-white rounded-3xl p-6 sm:p-10 border-2 border-monstera-cardBorder shadow-lg space-y-5">
+                            <p class="text-xs font-semibold text-monstera-green">*Khusus untuk reservasi sehari sebelumnya</p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Nama*</label>
+                                    <input type="text" id="res-nama" required placeholder="Masukkan nama lengkap Anda" class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-monstera-green">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1.5">No. Telp (WhatsApp)*</label>
+                                    <input type="tel" id="res-wa" required placeholder="Contoh: 081234567890" class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-monstera-green">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Tempat Duduk*</label>
+                                    <select id="res-seat" required class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm bg-white focus:outline-none focus:border-monstera-green">
+                                        <option value="">-- Pilih Area / Nomor Meja --</option>
+                                        <option value="Outdoor (Meja 1 - 9)">Outdoor (Meja 1 - 9)</option>
+                                        <option value="Indoor (Meja 11 - 16)">Indoor (Meja 11 - 16)</option>
+                                        <option value="Indoor AC (Meja 17 - 22)">Indoor AC Bebas Asap Rokok (Meja 17 - 22)</option>
+                                        <option value="Lantai 2 (Meja 23 - 28)">Lantai 2 Rooftop (Meja 23 - 28)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Tanggal dan Waktu Reservasi*</label>
+                                    <input type="datetime-local" id="res-datetime" required class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-monstera-green">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1.5">Pesan Menu*</label>
+                                <textarea id="res-menu" rows="3" required placeholder="Tuliskan menu yang ingin dipesan (Contoh: 2 Ayam Wangi, 1 Beef Meltique, 2 Matcha Latte)" class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-monstera-green"></textarea>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1.5">Catatan Tambahan (Opsional)</label>
+                                <input type="text" id="res-note" placeholder="Contoh: Dekat stopkontak / acara ulang tahun" class="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm focus:outline-none focus:border-monstera-green">
+                            </div>
+
+                            <div class="pt-2 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <button type="submit" class="w-full sm:w-auto px-10 py-3.5 rounded-xl bg-monstera-green hover:bg-monstera-leaf text-white font-bold text-sm shadow-lg transition">
+                                    Pesan Sekarang
+                                </button>
+                                <span class="text-xs text-gray-400">Konfirmasi otomatis diteruskan ke WhatsApp Admin Cafe Monstera</span>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- =========================================================
+                     PAGE 5: GALERI (Sesuai PDF 1 Halaman 6 — Grid 6 Foto + Sidebar Filter)
+                     ========================================================= -->
+                <section id="page-galeri" class="public-page hidden animate-page">
+                    <div class="monstera-banner-bg text-white py-14 sm:py-20 text-center px-4">
+                        <h1 class="text-3xl sm:text-5xl font-extrabold">Galeri</h1>
+                        <p class="text-xs sm:text-sm text-emerald-200 mt-2">
+                            <span onclick="navigatePublic('home')" class="cursor-pointer hover:underline">Home</span> &gt; <span class="text-monstera-goldLight font-semibold">Galeri</span>
+                        </p>
+                    </div>
+
+                    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                            <!-- Grid 6 Kartu Galeri Kiri -->
+                            <div class="lg:col-span-9">
+                                <div id="public-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+                                    <!-- Diisi via JS dengan foto asli dari redesain/ -->
+                                </div>
+                            </div>
+
+                            <!-- Sidebar Kanan: Galeri Monstera (Sesuai PDF 1 Hal 6) -->
+                            <div class="lg:col-span-3">
+                                <div class="bg-white rounded-2xl p-5 border border-gray-200 shadow-sm sticky top-24 space-y-5">
+                                    <h3 class="font-extrabold text-gray-900 text-base">Galeri Monstera</h3>
+                                    <div class="relative">
+                                        <i class="fa-solid fa-magnifying-glass text-gray-400 text-xs absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                                        <input type="text" id="gallery-search-input" onkeyup="renderPublicGallery()" placeholder="Cari tabel / suasana..." class="w-full pl-9 pr-3 py-2.5 rounded-xl bg-[#EAE4D3]/60 text-gray-800 text-xs placeholder-gray-500 focus:outline-none">
+                                    </div>
+
+                                    <div id="gallery-category-list" class="space-y-2.5 text-sm">
+                                        <!-- Diisi via JS -->
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+
+            </main>
+
+            <!-- FOOTER & NEWSLETTER (Hitam Elegan sesuai PDF 1 Halaman 1-7) -->
+            <footer class="bg-[#131614] text-gray-300 pt-14 pb-8 px-4 sm:px-6 lg:px-8 mt-auto">
+                <div class="max-w-7xl mx-auto">
+                    <!-- Newsletter Bar -->
+                    <div class="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 pb-10 border-b border-white/10">
+                        <div>
+                            <h3 class="text-xl sm:text-2xl font-extrabold text-white">Ingin Info Promo & Menu Terbaru Kami?</h3>
+                            <p class="text-xs sm:text-sm text-gray-400 mt-1">Masukkan email Anda untuk mendapatkan kabar dan penawaran menarik langsung dari Cafe Monstera.</p>
+                        </div>
+                        <form onsubmit="submitNewsletter(event)" class="flex w-full lg:w-auto max-w-md rounded-xl overflow-hidden shadow-lg">
+                            <input type="email" required placeholder="Enter Your Email" class="bg-monstera-gold text-white placeholder-amber-100/80 px-4 py-3 text-sm w-full focus:outline-none">
+                            <button type="submit" class="bg-white hover:bg-gray-100 text-monstera-gold font-bold px-6 py-3 text-sm transition shrink-0">
+                                Kirim
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- 4 Kolom Footer -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 py-10 text-xs sm:text-sm">
+                        <!-- Kolom 1: About Us & Jam Buka -->
+                        <div class="space-y-4">
+                            <h4 class="font-bold text-white text-base">About Us.</h4>
+                            <p class="text-gray-400 text-xs leading-relaxed">
+                                Cafe Monstera (Monstera Eatery) adalah pilihan utama tempat nongkrong, nugas, dan berkumpul keluarga di Bondowoso. Menghadirkan suasana sejuk dengan ruang indoor ber-AC bebas asap rokok serta ragam pilihan makanan berat dan camilan lezat yang ramah di kantong.
+                            </p>
+                            <div class="flex items-center gap-3 pt-1">
+                                <div class="w-11 h-11 rounded-xl bg-monstera-gold text-white flex items-center justify-center shrink-0 text-lg">
+                                    <i class="fa-regular fa-clock"></i>
+                                </div>
+                                <div class="text-xs">
+                                    <p class="font-bold text-white">Jam Buka Cafe</p>
+                                    <p class="text-gray-400">Senin - Minggu: 10.00 - 22.00 WIB</p>
+                                    <p class="text-emerald-400 font-medium">Setiap Hari Buka</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Kolom 2: Tautan Penting -->
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-white text-base">Tautan Penting</h4>
+                            <ul class="space-y-2 text-xs text-gray-400">
+                                <li><button onclick="navigatePublic('home')" class="hover:text-monstera-goldLight transition">Home</button></li>
+                                <li><button onclick="navigatePublic('about')" class="hover:text-monstera-goldLight transition">About</button></li>
+                                <li><button onclick="navigatePublic('menu')" class="hover:text-monstera-goldLight transition">Menu</button></li>
+                                <li><button onclick="navigatePublic('reservasi')" class="hover:text-monstera-goldLight transition">Reservasi</button></li>
+                                <li><button onclick="navigatePublic('galeri')" class="hover:text-monstera-goldLight transition">Galeri</button></li>
+                            </ul>
+                        </div>
+
+                        <!-- Kolom 3: Lokasi & Kontak -->
+                        <div class="space-y-3 text-xs">
+                            <h4 class="font-bold text-white text-base">Lokasi & Kontak</h4>
+                            <div>
+                                <p class="font-bold text-white">Alamat Kafe:</p>
+                                <p class="text-gray-400 leading-relaxed">Jl. Letjen Suprapto No. 44 (Utara SDN Dabasah 2 / Percetakan D Print), Bondowoso</p>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">Kontak / WhatsApp:</p>
+                                <p class="text-gray-400">0811-3475-000 (Reservasi & Delivery Order)</p>
+                            </div>
+                            <div>
+                                <p class="font-bold text-white">Layanan Pesan Antar:</p>
+                                <p class="text-gray-400">Tersedia via GoFood & WhatsApp Delivery</p>
+                            </div>
+                        </div>
+
+                        <!-- Kolom 4: Menu Favorite -->
+                        <div class="space-y-3">
+                            <h4 class="font-bold text-white text-base">Menu Favorite</h4>
+                            <div class="space-y-3 text-xs">
+                                <div onclick="navigatePublic('menu')" class="flex items-center gap-3 cursor-pointer group">
+                                    <img src="redesain/Beef Meltique Mushroom Sauce.jpeg" alt="Beef Meltique Mushroom Sauce" class="w-12 h-12 rounded-lg object-cover">
+                                    <p class="font-semibold text-gray-200 group-hover:text-monstera-goldLight transition">Beef Meltique Mushroom Sauce</p>
+                                </div>
+                                <div onclick="navigatePublic('menu')" class="flex items-center gap-3 cursor-pointer group">
+                                    <img src="redesain/Chiken Pepper Rice.jpeg" alt="Chicken Pepper Rice" class="w-12 h-12 rounded-lg object-cover">
+                                    <p class="font-semibold text-gray-200 group-hover:text-monstera-goldLight transition">Chicken Pepper Rice</p>
+                                </div>
+                                <div onclick="navigatePublic('menu')" class="flex items-center gap-3 cursor-pointer group">
+                                    <img src="redesain/Matcha Latte.jpeg" alt="Matcha Latte" class="w-12 h-12 rounded-lg object-cover">
+                                    <p class="font-semibold text-gray-200 group-hover:text-monstera-goldLight transition">Matcha Latte</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 border-t border-white/10 text-center text-xs text-gray-500">
+                        Copyright © 2026 Monstera Eatery Bondowoso. All Rights Reserved.
+                    </div>
+                </div>
+            </footer>
+
+
+        </div>
+
+        <!-- =================================================================
+             BAGIAN 2: PANEL ADMIN DASHBOARD (17 HALAMAN SESUAI PDF 2)
+             ================================================================= -->
+        <div id="admin-portal-wrapper" class="hidden flex-1 flex flex-col bg-[#F7F9F8]">
+
+            <!-- HALAMAN LOGIN ADMIN (Sesuai PDF 2 Halaman 1) -->
+            <div id="admin-login-screen" class="min-h-screen grid grid-cols-1 lg:grid-cols-12 bg-white animate-page">
+                <!-- Kolom Kiri: Form Login -->
+                <div class="lg:col-span-6 flex items-center justify-center p-8 sm:p-14">
+                    <div class="w-full max-w-md space-y-6">
+                        <div>
+                            <h1 class="text-2xl sm:text-3xl font-extrabold text-gray-900">Login Admin</h1>
+                            <p class="text-xs sm:text-sm text-gray-500 mt-1">Enter your Credentials to access your account</p>
+                        </div>
+
+                        <form onsubmit="handleAdminLogin(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1.5">Email address</label>
+                                <input type="email" id="admin-email" value="admin@monstera.com" required placeholder="Enter your email" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-monstera-green">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between items-center mb-1.5">
+                                    <label class="text-xs font-bold text-gray-700">Password</label>
+                                    <button type="button" onclick="showToast('Link reset password dikirim ke admin@monstera.com', 'info')" class="text-[11px] text-blue-700 hover:underline font-medium">forgot password</button>
+                                </div>
+                                <input type="password" id="admin-pass" value="monstera123" required placeholder="Enter your password" class="w-full px-4 py-3 rounded-xl border border-gray-300 text-sm focus:outline-none focus:border-monstera-green">
+                            </div>
+
+                            <div class="flex items-center gap-2">
+                                <input type="checkbox" id="remember-admin" checked class="rounded text-monstera-green focus:ring-monstera-green">
+                                <label for="remember-admin" class="text-xs text-gray-600">Remember for 30 days</label>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-xl bg-monstera-olive hover:bg-monstera-green text-white font-bold text-sm shadow-md transition">
+                                Login
+                            </button>
+                        </form>
+
+                        <div class="pt-2 text-center">
+                            <button onclick="toggleAdminPortal()" class="text-xs text-gray-500 hover:text-monstera-green font-semibold">
+                                <i class="fa-solid fa-arrow-left mr-1"></i> Kembali ke Website Pengunjung
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kolom Kanan: Foto Daun Monstera Besar (Sesuai PDF 2 Halaman 1) -->
+                <div class="lg:col-span-6 hidden lg:block p-4">
+                    <div class="w-full h-full rounded-[32px] overflow-hidden relative shadow-xl bg-[#F4F5F4]">
+                        <img src="redesain/Home About Drink.jpg.jpeg" onerror="this.src='https://placehold.co/800x900/1B5E3A/ffffff?text=Monstera+Leaf'" alt="Daun Monstera" class="w-full h-full object-cover">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent flex items-end p-10">
+                            <div class="text-white">
+                                <h2 class="text-2xl font-extrabold">Monstera Eatery CMS</h2>
+                                <p class="text-sm text-emerald-100">Kelola menu, galeri meja, ulasan pelanggan, dan FAQ dengan mudah.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DASHBOARD ADMIN UTAMA (Sesuai PDF 2 Halaman 2-17) -->
+            <div id="admin-dashboard-screen" class="hidden flex-1 flex admin-layout-wrapper min-h-screen">
+                <!-- Sidebar Hijau Tua (Sesuai PDF 2) -->
+                <aside class="admin-sidebar w-64 bg-gradient-to-b from-[#1A5D38] to-[#13462A] text-white flex flex-col justify-between p-5 shrink-0">
+                    <div class="space-y-8">
+                        <!-- Logo Monstera.eatery -->
+                        <div class="text-center pt-2">
+                            <div class="w-12 h-12 rounded-full bg-white text-monstera-green flex items-center justify-center mx-auto mb-2 shadow-md">
+                                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor">
+                                    <path d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z"/>
+                                </svg>
+                            </div>
+                            <div class="font-extrabold text-xl leading-none tracking-tight">monstera</div>
+                            <div class="font-bold text-sm text-emerald-200 leading-tight">.eatery</div>
+                        </div>
+
+                        <!-- Menu Sidebar -->
+                        <nav class="space-y-1.5 text-sm font-medium">
+                            <button onclick="navigateAdmin('dashboard')" data-anav="dashboard" class="anav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl bg-white/15 text-white font-bold transition">
+                                <i class="fa-solid fa-table-columns w-4"></i> Dashboard
+                            </button>
+                            <button onclick="navigateAdmin('kelola-menu')" data-anav="kelola-menu" class="anav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-100/80 hover:bg-white/10 hover:text-white transition">
+                                <i class="fa-solid fa-utensils w-4"></i> Kelola Menu
+                            </button>
+                            <button onclick="navigateAdmin('kelola-tentang')" data-anav="kelola-tentang" class="anav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-100/80 hover:bg-white/10 hover:text-white transition">
+                                <i class="fa-solid fa-pen-to-square w-4"></i> Kelola Tentang Kami
+                            </button>
+                            <button onclick="navigateAdmin('kelola-galeri')" data-anav="kelola-galeri" class="anav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-100/80 hover:bg-white/10 hover:text-white transition">
+                                <i class="fa-solid fa-images w-4"></i> Kelola Galeri
+                            </button>
+                            <button onclick="navigateAdmin('kelola-faq')" data-anav="kelola-faq" class="anav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-100/80 hover:bg-white/10 hover:text-white transition">
+                                <i class="fa-solid fa-circle-question w-4"></i> Kelola FAQ
+                            </button>
+                            <button onclick="navigateAdmin('kelola-testimoni')" data-anav="kelola-testimoni" class="anav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl text-emerald-100/80 hover:bg-white/10 hover:text-white transition">
+                                <i class="fa-solid fa-comment-dots w-4"></i> Kelola Testimoni
+                            </button>
+                        </nav>
+                    </div>
+
+                    <div class="pt-6 border-t border-white/15 space-y-2">
+                        <button onclick="toggleAdminPortal()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs bg-white/10 hover:bg-white/20 text-white font-semibold transition">
+                            <i class="fa-solid fa-globe"></i> Lihat Website
+                        </button>
+                        <button onclick="handleAdminLogout()" class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm text-emerald-100 hover:bg-red-500/20 hover:text-red-200 transition">
+                            <i class="fa-solid fa-right-from-bracket"></i> Logout
+                        </button>
+                    </div>
+                </aside>
+
+                <!-- Area Konten Admin Kanan -->
+                <div class="flex-1 flex flex-col min-w-0">
+                    <!-- Topbar Admin (Search + Profil Administrator + Bell) -->
+                    <header class="bg-white border-b border-gray-100 px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+                        <div class="relative w-full sm:w-80">
+                            <input type="text" id="admin-global-search" onkeyup="handleAdminSearch(this.value)" placeholder="Cari di sini...." class="w-full px-4 py-2 rounded-full border border-gray-200 text-xs focus:outline-none focus:border-monstera-green shadow-sm">
+                        </div>
+
+                        <div class="flex items-center gap-4 ml-auto">
+                            <div class="flex items-center gap-3">
+                                <img src="redesain/hero admin dashboard.png.png" onerror="this.src='https://placehold.co/80x80/997A2C/ffffff?text=Admin'" alt="Admin" class="w-9 h-9 rounded-full object-cover border border-gray-200">
+                                <div class="text-xs leading-tight">
+                                    <p class="font-bold text-gray-900">Admin</p>
+                                    <p class="text-gray-400">Administrator</p>
+                                </div>
+                            </div>
+                            <button onclick="showToast('Tidak ada notifikasi baru hari ini.', 'info')" class="relative w-9 h-9 rounded-full hover:bg-gray-100 flex items-center justify-center text-gray-700 transition">
+                                <i class="fa-solid fa-bell"></i>
+                                <span class="w-2 h-2 rounded-full bg-red-500 absolute top-2 right-2"></span>
+                            </button>
+                        </div>
+                    </header>
+
+                    <!-- Halaman-Halaman Admin -->
+                    <div class="p-6 sm:p-8 space-y-8 flex-1">
+
+                        <!-- ADMIN PAGE 1: DASHBOARD OVERVIEW (Sesuai PDF 2 Halaman 2) -->
+                        <div id="admin-view-dashboard" class="admin-view space-y-8 animate-page">
+                            <!-- Banner Hijau Selamat Datang Administrator -->
+                            <div class="monstera-banner-bg rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row items-center justify-between gap-6 shadow-lg">
+                                <div class="space-y-2">
+                                    <p class="text-xs text-emerald-200">September 4, 2023</p>
+                                    <h2 class="text-2xl sm:text-3xl font-extrabold">Selamat Datang, Administrator!</h2>
+                                    <p class="text-xs sm:text-sm text-emerald-100">Kelola konten Cafe Monstera dari satu tempat</p>
+                                </div>
+                                <img src="redesain/hero admin dashboard.png.png" onerror="this.src='https://placehold.co/220x180/ffffff/1B5E3A?text=ME+Coffee'" alt="Ilustrasi minuman dan makanan Cafe Monstera" class="w-40 sm:w-52 h-32 sm:h-36 object-contain">
+                            </div>
+
+                            <!-- 3 Kartu Statistik Besar (Total Menu 80, Kategori Menu 8, Total Galeri 33) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                                <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+                                    <p class="text-sm font-bold text-gray-700">Total Menu</p>
+                                    <p id="stat-total-menu" class="text-4xl sm:text-5xl font-extrabold text-gray-900 mt-3">80</p>
+                                </div>
+                                <div class="bg-white rounded-2xl p-6 border-2 border-monstera-green shadow-sm">
+                                    <p class="text-sm font-bold text-gray-700">Kategori Menu</p>
+                                    <p class="text-4xl sm:text-5xl font-extrabold text-gray-900 mt-3">8</p>
+                                </div>
+                                <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+                                    <p class="text-sm font-bold text-gray-700">Total Galeri</p>
+                                    <p id="stat-total-galeri" class="text-4xl sm:text-5xl font-extrabold text-gray-900 mt-3">33</p>
+                                </div>
+                            </div>
+
+                            <!-- 5 Kartu Pintasan Kelola (Sesuai PDF 2 Halaman 2) -->
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                                <div class="bg-white rounded-2xl p-5 border-2 border-monstera-green flex flex-col justify-between space-y-4 shadow-sm">
+                                    <div>
+                                        <h4 class="font-bold text-gray-900 text-sm">Kelola Menu</h4>
+                                        <p class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">Tambah, edit, hapus, cari, dan kelola stok menu cafe</p>
+                                    </div>
+                                    <button onclick="navigateAdmin('kelola-menu')" class="w-full py-2 rounded-full bg-monstera-green hover:bg-monstera-leaf text-white text-xs font-bold transition">Kelola Menu</button>
+                                </div>
+
+                                <div class="bg-white rounded-2xl p-5 border border-gray-200 flex flex-col justify-between space-y-4 shadow-sm">
+                                    <div>
+                                        <h4 class="font-bold text-gray-900 text-sm">Kelola Tentang Kami</h4>
+                                        <p class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">Kelola foto suasana dan kegiatan Cafe Monstera</p>
+                                    </div>
+                                    <button onclick="navigateAdmin('kelola-tentang')" class="w-full py-2 rounded-full bg-monstera-green hover:bg-monstera-leaf text-white text-xs font-bold transition">Kelola Tentang Kami</button>
+                                </div>
+
+                                <div class="bg-white rounded-2xl p-5 border border-gray-200 flex flex-col justify-between space-y-4 shadow-sm">
+                                    <div>
+                                        <h4 class="font-bold text-gray-900 text-sm">Kelola Galeri</h4>
+                                        <p class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">Kelola foto suasana dan kegiatan Cafe Monstera</p>
+                                    </div>
+                                    <button onclick="navigateAdmin('kelola-galeri')" class="w-full py-2 rounded-full bg-monstera-green hover:bg-monstera-leaf text-white text-xs font-bold transition">Kelola Galeri</button>
+                                </div>
+
+                                <div class="bg-white rounded-2xl p-5 border border-gray-200 flex flex-col justify-between space-y-4 shadow-sm">
+                                    <div>
+                                        <h4 class="font-bold text-gray-900 text-sm">Kelola FAQ</h4>
+                                        <p class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">Kelola pertanyaan Cafe Monstera</p>
+                                    </div>
+                                    <button onclick="navigateAdmin('kelola-faq')" class="w-full py-2 rounded-full bg-monstera-green hover:bg-monstera-leaf text-white text-xs font-bold transition">Kelola FAQ</button>
+                                </div>
+
+                                <div class="bg-white rounded-2xl p-5 border border-gray-200 flex flex-col justify-between space-y-4 shadow-sm">
+                                    <div>
+                                        <h4 class="font-bold text-gray-900 text-sm">Kelola Testimoni</h4>
+                                        <p class="text-[11px] text-gray-500 mt-1.5 leading-relaxed">Kelola ulasan pelanggan yang ditampilkan pada halaman beranda</p>
+                                    </div>
+                                    <button onclick="navigateAdmin('kelola-testimoni')" class="w-full py-2 rounded-full bg-monstera-green hover:bg-monstera-leaf text-white text-xs font-bold transition">Kelola Testimoni</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- ADMIN PAGE 2: KELOLA MENU CAFE (Sesuai PDF 2 Halaman 3, 4, 13) -->
+                        <div id="admin-view-kelola-menu" class="admin-view hidden space-y-6 animate-page">
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <h2 class="text-2xl font-extrabold text-gray-900">Kelola Menu Cafe</h2>
+                                <button onclick="openAdminModal('menu', null)" class="px-5 py-2.5 rounded-full bg-monstera-green hover:bg-monstera-leaf text-white text-xs font-bold shadow transition">
+                                    + Tambah Menu Baru
+                                </button>
+                            </div>
+
+                            <!-- Filter Pill & Urutkan -->
+                            <div class="flex flex-wrap items-center justify-between gap-3">
+                                <div id="admin-menu-filter-pills" class="flex flex-wrap gap-2"></div>
+                                <select id="admin-menu-sort" onchange="renderAdminMenuGrid()" class="px-4 py-2 rounded-full border border-gray-300 text-xs font-semibold bg-white">
+                                    <option value="newest">Urutkan: Terbaru</option>
+                                    <option value="price-asc">Harga: Termurah</option>
+                                    <option value="price-desc">Harga: Termahal</option>
+                                </select>
+                            </div>
+
+                            <!-- Grid Kartu Menu Admin (Es Krim Oreo, Es Krim Dung Dung, dll. sesuai PDF 2 Hal 3) -->
+                            <div id="admin-menu-cards-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+                            <!-- Pagination Bar sesuai PDF 2 -->
+                            <div class="flex flex-wrap items-center justify-end gap-2 pt-4 text-xs font-bold">
+                                <button onclick="showToast('Halaman pertama ditampilkan', 'info')" class="px-4 py-2 rounded-full bg-monstera-green text-white">Sebelumnya</button>
+                                <span class="w-8 h-8 rounded-full border border-monstera-green text-monstera-green flex items-center justify-center bg-white">1</span>
+                                <span class="w-8 h-8 rounded-full bg-monstera-green text-white flex items-center justify-center">2</span>
+                                <span class="w-8 h-8 rounded-full bg-monstera-green text-white flex items-center justify-center">3</span>
+                                <span class="text-gray-400 px-1">.....</span>
+                                <span class="w-8 h-8 rounded-full bg-monstera-green text-white flex items-center justify-center">14</span>
+                                <button onclick="showToast('Menampilkan halaman berikutnya', 'info')" class="px-4 py-2 rounded-full bg-monstera-green text-white">Selanjutnya</button>
+                            </div>
+                        </div>
+
+                        <!-- ADMIN PAGE 3: KELOLA TENTANG KAMI (Sesuai PDF 2 Halaman 5, 6, 14) -->
+                        <div id="admin-view-kelola-tentang" class="admin-view hidden space-y-6 animate-page">
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <h2 class="text-2xl font-extrabold text-gray-900">Kelola Tentang Kami</h2>
+                                <button onclick="openAdminModal('tentang', null)" class="px-5 py-2.5 rounded-full bg-monstera-green hover:bg-monstera-leaf text-white text-xs font-bold shadow transition">
+                                    + Tambah Detail Baru
+                                </button>
+                            </div>
+
+                            <div id="admin-tentang-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+                        </div>
+
+                        <!-- ADMIN PAGE 4: KELOLA GALERI (Sesuai PDF 2 Halaman 7, 8, 15) -->
+                        <div id="admin-view-kelola-galeri" class="admin-view hidden space-y-6 animate-page">
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <h2 class="text-2xl font-extrabold text-gray-900">Kelola Galeri</h2>
+                                <button onclick="openAdminModal('galeri', null)" class="px-5 py-2.5 rounded-full bg-monstera-green hover:bg-monstera-leaf text-white text-xs font-bold shadow transition">
+                                    + Tambah Foto Baru
+                                </button>
+                            </div>
+
+                            <div id="admin-galeri-filter-pills" class="flex flex-wrap gap-2"></div>
+                            <div id="admin-galeri-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                        </div>
+
+                        <!-- ADMIN PAGE 5: KELOLA FAQ (Sesuai PDF 2 Halaman 9, 10, 16) -->
+                        <div id="admin-view-kelola-faq" class="admin-view hidden space-y-6 animate-page">
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <h2 class="text-2xl font-extrabold text-gray-900">Kelola FAQ</h2>
+                                <button onclick="openAdminModal('faq', null)" class="px-5 py-2.5 rounded-full bg-monstera-green hover:bg-monstera-leaf text-white text-xs font-bold shadow transition">
+                                    + Tambah FAQ Baru
+                                </button>
+                            </div>
+
+                            <div id="admin-faq-filter-pills" class="flex flex-wrap gap-2"></div>
+                            <div id="admin-faq-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+                        </div>
+
+                        <!-- ADMIN PAGE 6: KELOLA TESTIMONI (Sesuai PDF 2 Halaman 11, 12, 17) -->
+                        <div id="admin-view-kelola-testimoni" class="admin-view hidden space-y-6 animate-page">
+                            <div class="flex flex-wrap items-center justify-between gap-4">
+                                <div>
+                                    <h2 class="text-2xl font-extrabold text-gray-900">Kelola Testimoni</h2>
+                                    <p class="text-xs text-gray-500 mt-0.5">Kelola ulasan pelanggan yang ditampilkan pada halaman beranda</p>
+                                </div>
+                                <button onclick="openAdminModal('testimoni', null)" class="px-5 py-2.5 rounded-full bg-monstera-green hover:bg-monstera-leaf text-white text-xs font-bold shadow transition">
+                                    + Tambah Detail Baru
+                                </button>
+                            </div>
+
+                            <div id="admin-testimoni-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5"></div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- =====================================================================
+         MODAL POPUP TAMBAH / EDIT DATA ADMIN (Sesuai PDF 2 Halaman 4,6,8,10,12-17)
+         ===================================================================== -->
+    <div id="admin-crud-modal" class="hidden fixed inset-0 z-[100] bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-[#D5D7D6] rounded-3xl w-full max-w-lg p-6 sm:p-8 shadow-2xl border border-white/40 animate-page">
+            <h3 id="modal-crud-title" class="text-2xl font-extrabold text-[#153B26] mb-5">Tambah Data</h3>
+            <form id="modal-crud-form" onsubmit="saveAdminModalData(event)" class="space-y-4">
+                <div id="modal-crud-fields" class="space-y-3.5"></div>
+                <div class="flex items-center gap-3 pt-3">
+                    <button type="submit" id="modal-crud-submit-btn" class="px-6 py-2.5 rounded-full bg-[#153B26] hover:bg-monstera-green text-white text-xs font-bold shadow transition">
+                        Simpan Data
+                    </button>
+                    <button type="button" onclick="closeAdminModal()" class="px-6 py-2.5 rounded-full bg-white hover:bg-gray-100 text-gray-800 text-xs font-bold shadow transition">
+                        Kembali
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL VIDEO PROFIL CAFE MONSTERA
+         ===================================================================== -->
+    <div id="video-modal" class="hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4" onclick="closeVideoModal()">
+        <div class="bg-gray-900 rounded-3xl overflow-hidden max-w-2xl w-full border border-white/15 shadow-2xl" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between px-6 py-4 border-b border-white/10 text-white">
+                <h4 class="font-bold text-sm">Tur Suasana Cafe Monstera Eatery Bondowoso</h4>
+                <button onclick="closeVideoModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="relative aspect-video bg-black flex flex-col items-center justify-center text-white p-6 text-center">
+                <img src="redesain/Galeri Suasana Depan Monstera.png.jpeg" class="absolute inset-0 w-full h-full object-cover opacity-40" alt="Suasana Cafe">
+                <div class="relative z-10 space-y-3">
+                    <div class="w-16 h-16 rounded-full bg-monstera-green text-white flex items-center justify-center mx-auto text-2xl shadow-xl">
+                        <i class="fa-solid fa-film"></i>
+                    </div>
+                    <h5 class="text-lg font-extrabold">Selamat Datang di Monstera Eatery</h5>
+                    <p class="text-xs text-gray-200 max-w-md">Ruang Indoor AC Bebas Asap Rokok, Area Outdoor Estetik, & Lantai 2 Rooftop di Jl. Letjen Suprapto No. 44 Bondowoso.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         JAVASCRIPT DATA & INTERAKTIVITAS LENGKAP
+         ===================================================================== -->
+    <script>
+        // 1. DATA MENU LENGKAP (Memakai path persis di folder redesain/ dari images.zip)
+        let menuItems = [
+            // Makanan
+            { id: 1, name: 'Ayam Wangi', category: 'Makanan', price: 25000, stock: 24, desc: 'Ayam goreng rempah khas dengan aroma harum bumbu pilihan yang meresap hingga ke dalam daging.', img: 'redesain/Our Menu Makanan.png.png', favorite: true },
+            { id: 2, name: 'Sego Endok Jomblo', category: 'Makanan', price: 15000, stock: 30, desc: 'Nasi hangat disajikan dengan telur dadar gurih dan cocolan sambal khas yang mantap.', img: 'redesain/Our Menu Makanan.png.png', favorite: false },
+            { id: 3, name: 'Ayam Hitam', category: 'Makanan', price: 27000, stock: 18, desc: 'Olahan ayam dengan bumbu rempah hitam pekat yang gurih, meresap, dan kaya rasa.', img: 'redesain/Our Menu Makanan.png.png', favorite: false },
+            { id: 4, name: 'Sego Endok Cumi Ijo', category: 'Makanan', price: 24000, stock: 20, desc: 'Nasi hangat, telur, dan tumisan cumi segar sambal cabai hijau yang pedas segar.', img: 'redesain/Our Menu Makanan.png.png', favorite: false },
+
+            // Minuman (Sesuai PDF 1 Hal 1 & Hal 3)
+            { id: 5, name: 'Es Jeruk', category: 'Minuman', price: 10000, stock: 40, desc: 'Minuman jeruk peras segar dipadu es batu penyegar dahaga.', img: 'redesain/Es Jeruk.png.png', favorite: true },
+            { id: 6, name: 'Jeruk Panas', category: 'Minuman', price: 10000, stock: 35, desc: 'Seduhan jeruk peras hangat alami yang menenangkan tenggorokan.', img: 'redesain/Jeruk Panas.png.png', favorite: true },
+            { id: 7, name: 'Air Mineral', category: 'Minuman', price: 5000, stock: 60, desc: 'Air mineral kemasan dingin/biasa untuk menyegarkan tenggorokan.', img: 'redesain/Air Miniral.png.png', favorite: true },
+            { id: 8, name: 'Jus Semangka', category: 'Minuman', price: 15000, stock: 22, desc: 'Olahan buah semangka segar yang diblend halus, manis dan menghidrasi.', img: 'redesain/Semangka.png.png', favorite: true },
+            { id: 9, name: 'Jus Mangga', category: 'Minuman', price: 18000, stock: 20, desc: 'Jus buah mangga harum manis kental dan menyegarkan.', img: 'redesain/Jus Mangga.png.png', favorite: true },
+            { id: 10, name: 'Jus Melon', category: 'Minuman', price: 15000, stock: 25, desc: 'Jus buah melon segar manis alami penuh vitamin.', img: 'redesain/Jus Melon.png.png', favorite: true },
+
+            // Snacks
+            { id: 11, name: 'Toast Sandwich', category: 'Snacks', price: 20000, stock: 18, desc: 'Roti panggang krispi dengan isian keju, telur, dan smoked beef yang gurih.', img: 'redesain/Our Menu Snacks.png.png', favorite: false },
+            { id: 12, name: 'Yakiniku Shortplate Burger', category: 'Snacks', price: 30000, stock: 15, desc: 'Burger ber-topping daging shortplate panggang bumbu yakiniku gurih manis.', img: 'redesain/Our Menu Snacks.png.png', favorite: false },
+            { id: 13, name: 'Crispy Chicken Burger', category: 'Snacks', price: 24000, stock: 20, desc: 'Burger dengan isian fillet ayam krispi renyah dan mayones gurih.', img: 'redesain/Our Menu Snacks.png.png', favorite: false },
+            { id: 14, name: 'Platter Burger Beef Meltique', category: 'Snacks', price: 42000, stock: 12, desc: 'Paket Burger Beef Meltique disajikan lengkap dengan kentang goreng dan dip sauce.', img: 'redesain/Our Menu Snacks.png.png', favorite: false },
+
+            // Dimsum
+            { id: 15, name: 'Siomay Udang', category: 'Dimsum', price: 18000, stock: 28, desc: 'Dimsum olahan udang lembut dan gurih disajikan dengan chili oil.', img: 'redesain/Our Menu Dimsum.png.png', favorite: false },
+            { id: 16, name: 'Siomay Mozarella', category: 'Dimsum', price: 20000, stock: 25, desc: 'Siomay ayam lembut dengan kejutan keju mozarella lumer di dalamnya.', img: 'redesain/Our Menu Dimsum.png.png', favorite: false },
+            { id: 17, name: 'Udang Rambutan', category: 'Dimsum', price: 18000, stock: 22, desc: 'Dimsum udang dibalut kulit olahan krispi menyerupai rambutan yang renyah.', img: 'redesain/Our Menu Dimsum.png.png', favorite: false },
+            { id: 18, name: 'Lumpia Kulit Tahu', category: 'Dimsum', price: 18000, stock: 20, desc: 'Isian daging ayam/udang yang dibungkus kulit tahu krispi/kukus.', img: 'redesain/Our Menu Dimsum.png.png', favorite: false },
+
+            // Coffe
+            { id: 19, name: 'Ekspresso', category: 'Coffe', price: 12000, stock: 50, desc: 'Ekstrak kopi murni konsentrat tinggi dengan rasa mantap dan aroma tajam.', img: 'redesain/Our Menu Coffe.png.png', favorite: false },
+            { id: 20, name: 'Doppio', category: 'Coffe', price: 15000, stock: 45, desc: 'Double shot espresso untuk dorongan kafein ekstra kuat.', img: 'redesain/Our Menu Coffe.png.png', favorite: false },
+            { id: 21, name: 'Japanese Coffe', category: 'Coffe', price: 22000, stock: 30, desc: 'Manual brew es kopi diseduh metode drip langsung di atas es untuk rasa segar berkarakter.', img: 'redesain/Our Menu Coffe.png.png', favorite: false },
+            { id: 22, name: 'V60', category: 'Coffe', price: 22000, stock: 30, desc: 'Seduhan kopi manual brew V60 dengan karakter rasa kopi yang kompleks dan bersih.', img: 'redesain/Our Menu Coffe.png.png', favorite: false },
+
+            // Non Coffe
+            { id: 23, name: 'Strawberry Markisa', category: 'Non Coffe', price: 18000, stock: 25, desc: 'Perpaduan kesegaran rasa manis-asam stroberi dan aroma tropis buah markisa.', img: 'redesain/Our Menu Non Coffe.png.png', favorite: false },
+            { id: 24, name: 'Mangga Orange', category: 'Non Coffe', price: 18000, stock: 25, desc: 'Perpaduan jus/pulp mangga dan kesegaran rasa jeruk yang menyegarkan.', img: 'redesain/Our Menu Non Coffe.png.png', favorite: false },
+            { id: 25, name: 'Strawberry Milk', category: 'Non Coffe', price: 20000, stock: 28, desc: 'Minuman susu manis dingin berpadu rasa/pulp stroberi segar.', img: 'redesain/Our Menu Non Coffe.png.png', favorite: false },
+            { id: 26, name: 'Blueberry Milk', category: 'Non Coffe', price: 20000, stock: 28, desc: 'Susu creamy dingin berpadu rasa blueberry manis nan lembut.', img: 'redesain/Our Menu Non Coffe.png.png', favorite: false },
+
+            // Dessert (Termasuk item dari Admin Kelola Menu PDF 2 Hal 3!)
+            { id: 27, name: 'Es Krim Oreo', category: 'Dessert', price: 16000, stock: 18, desc: 'Es krim lembut vanila dengan taburan remahan biskuit Oreo renyah.', img: 'redesain/Admin Kelola Menu - Es Krim Oreo.png.jpeg', favorite: false },
+            { id: 28, name: 'Es Krim Dung Dung', category: 'Dessert', price: 17000, stock: 15, desc: 'Es krim tradisional klasik multi-rasa dengan topping kacang dan mutiara.', img: 'redesain/Admin Kelola Menu Es Krim Dung Dung.png.jpeg', favorite: false },
+            { id: 29, name: 'Es Krim Cokelat Meses', category: 'Dessert', price: 15000, stock: 20, desc: 'Es krim lembut manis dengan cita rasa cokelat klasik dan taburan meses.', img: 'redesain/Admin Kelola Menu Es Krim Cokelat Meses.png.jpeg', favorite: false },
+            { id: 30, name: 'Es Krim Peanut Butter', category: 'Dessert', price: 14000, stock: 16, desc: 'Es krim gurih manis selai kacang creamy yang lembut di lidah.', img: 'redesain/Admin Kelola Menu Eskrim Peanut Butter.png.jpeg', favorite: false },
+            { id: 31, name: 'Es Krim Strowbery', category: 'Dessert', price: 12000, stock: 22, desc: 'Es krim stroberi segar dengan potongan buah stroberi asli.', img: 'redesain/Admin Kelola Menu Es Krim Strowbery.png.jpeg', favorite: false },
+            { id: 32, name: 'Es Krim Milk Cheese', category: 'Dessert', price: 13000, stock: 19, desc: 'Perpaduan susu creamy dengan parutan keju cheddar melimpah.', img: 'redesain/Admin Kelola Menu Es Krim Milk Chesee.jpeg', favorite: false },
+
+            // Matcha & Tea
+            { id: 33, name: 'Matcha Oat Milk', category: 'Matcha & Tea', price: 25000, stock: 24, desc: 'Teh matcha hijau otentik berpadu oat milk gurih nan creamy.', img: 'redesain/Our Menu Matcha & Tea.png.png', favorite: false },
+            { id: 34, name: 'Matcha Tea Milo', category: 'Matcha & Tea', price: 22000, stock: 26, desc: 'Minuman unik gabungan rasa matcha hijau dan kelezatan cokelat Milo.', img: 'redesain/Our Menu Matcha & Tea.png.png', favorite: false },
+            { id: 35, name: 'Lemon Tea', category: 'Matcha & Tea', price: 12000, stock: 35, desc: 'Seduhan teh segar berpadu perasan lemon manis asam penyegar dahaga.', img: 'redesain/Our Menu Matcha & Tea.png.png', favorite: false },
+            { id: 36, name: 'Markisa Leci Tea', category: 'Matcha & Tea', price: 16000, stock: 30, desc: 'Es teh dengan paduan rasa markisa yang kaya aroma dan manisnya buah leci.', img: 'redesain/Our Menu Matcha & Tea.png.png', favorite: false }
+        ];
+
+        // 2. DATA GALERI (Sesuai PDF 1 Hal 6 & PDF 2 Hal 7)
+        let galleryItems = [
+            { id: 1, title: 'Suasana Depan Monstera', category: 'Suasana Cafe', desc: 'Tampilan depan Cafe pada malam hari yang menarik dengan pencahayaan hangat', img: 'redesain/Galeri Suasana Depan Monstera.png.jpeg' },
+            { id: 2, title: 'Suasana Indoor', category: 'Indoor (Meja 11–16)', desc: 'Area duduk bernuansa alami dengan furnitur modern dan sofa nyaman', img: 'redesain/Galeri Suasana Indoor.png.jpeg' },
+            { id: 3, title: 'Suasana Outdoor', category: 'Outdoor (Meja 1–9)', desc: 'Tempat nongkrong asri dengan tanaman hijau dan aksen lampu neon unik', img: 'redesain/Galeri Suasana Outdoor.png.jpeg' },
+            { id: 4, title: 'Suasana Ruangan Indoor AC', category: 'Indoor AC (Meja 17–22)', desc: 'Ruangan sejuk bebas asap rokok dengan sofa hitam dan dekorasi elegan', img: 'redesain/Galeri Suasana Ruangan Indoor AC.png.jpeg' },
+            { id: 5, title: 'Suasana Lantai 2', category: 'Lantai 2 (23–28)', desc: 'Tempat berkumpul dengan suasana santai, lampu gantung rotan, dan udara terbuka', img: 'redesain/Galeri Suasana Lantai 2.png.jpeg' },
+            { id: 6, title: 'Kasir Cafe Monstera', category: 'Suasana Cafe', desc: 'Area pemesanan & etalase gelato segar siap memanjakan selera Anda', img: 'redesain/Galeri Kasir Cafe Monsters.png.jpeg' },
+            // Item tambahan meja spesifik dari Admin Kelola Galeri (PDF 2 Hal 7)
+            { id: 7, title: 'Meja Nomor 8', category: 'Outdoor (Meja 1–9)', desc: 'Tempat nongkrong dengan aksen lampu neon yang unik', img: 'redesain/Admin Kelola Galeri Outdoor Meja Nomor 8.png.jpeg' },
+            { id: 8, title: 'Meja Nomor 9', category: 'Outdoor (Meja 1–9)', desc: 'Area dengan furnitur kayu dan sentuhan tanaman hijau', img: 'redesain/Admin Kelola Galeri Outdoor Meja Nomor 9.png.jpeg' },
+            { id: 9, title: 'Meja Nomor 16', category: 'Indoor (Meja 11–16)', desc: 'Area duduk bernuansa alami dengan furnitur modern', img: 'redesain/Admin Kelola Galeri Indoor Meja Nomor 16.png.jpeg' },
+            { id: 10, title: 'Meja Nomor 17', category: 'Indoor AC (Meja 17–22)', desc: 'Ruangan sejuk dengan sofa hitam dan dekorasi elegan', img: 'redesain/Admin Kelola Galeri Indoor AC Meja Nomor 17.png.jpeg' },
+            { id: 11, title: 'Meja Nomor 28', category: 'Lantai 2 (23–28)', desc: 'Tempat berkumpul dengan suasana santai dan terbuka', img: 'redesain/Admin Kelola Galeri Lantai 2 Meja Nomor 28.png.jpeg' }
+        ];
+
+        // 3. DATA TENTANG KAMI (Sesuai PDF 2 Halaman 5)
+        let aboutCards = [
+            { id: 1, badge: 'Sejarah', title: 'Sejarah Singkat Cafe Monstera', desc: 'Cafe Monstera bermula dari minat Pak Herry pada desain dan advertising, yang berkembang menjadi usaha percetakan bernama The Print. Beliau membeli sebuah rumah dan menyulapnya menjadi ruang kuliner kreatif.', img: 'redesain/Admin Kelola Tentang Kami Sejarah Singkat Cafe Monstera.png.png' },
+            { id: 2, badge: 'Visi dan Misi', title: 'Visi dan Misi', desc: 'Menjadi tempat makan yang nyaman bagi berbagai kalangan, khususnya keluarga, dengan menyajikan makanan yang enak dan terjangkau, serta menciptakan suasana yang nyaman bagi pelanggan.', img: 'redesain/Admin Kelola Tentang Kami Visi dan Misi.png' },
+            { id: 3, badge: 'Nilai Kami', title: 'Filosofi Cafe Monstera', desc: 'Cafe Monstera tidak hanya tempat menikmati makanan dan minuman, tetapi juga bagian dari usaha yang tumbuh dari kreativitas, desain, dan pemanfaatan ruang secara berkelanjutan.', img: 'redesain/Admin Kelola Tentang Kmi Filosofi Cafe Monstera.png.png' }
+        ];
+
+        // 4. DATA FAQ (Sesuai PDF 1 Halaman 7 & PDF 2 Halaman 9)
+        let faqItems = [
+            { id: 1, category: 'Layanan', question: 'Bagaimana melihat daftar menu dan harga terbaru di Monstera?', answer: 'Anda dapat mengakses menu lengkap dengan harga terbaru melalui bagian "Menu" di navigasi atas website kami.', open: true },
+            { id: 2, category: 'Fasilitas', question: 'Fasilitas apa saja yang tersedia di Cafe Monstera?', answer: 'Di Cafe Monstera terdapat beberapa fasilitas, yaitu area makan yang nyaman (Indoor AC & Outdoor), Wi-Fi kencang, musala, dan stopkontak di setiap sudut meja.', open: true },
+            { id: 3, category: 'Layanan', question: 'Berapa jam operasional dan dimanakah lokasi Cafe Monstera?', answer: 'Jam operasionalnya mulai jam 10.00 sampai 22.00 WIB setiap hari dan lokasinya di Jalan Letjen Suprapto No. 44 Dabasah, Bondowoso, Jawa Timur.', open: false },
+            { id: 4, category: 'Layanan', question: 'Bagaimana mengajukan keluhan/memberikan ulasan pelayan?', answer: 'Anda dapat mengakses form kontak di website atau menghubungi WhatsApp Customer Care di 0811-3475-000.', open: false },
+            { id: 5, category: 'Reservasi', question: 'Bagaimana cara melakukan reservasi/pemesanan di Monstera?', answer: 'Reservasi dapat dilakukan melalui halaman "Reservasi" di website ini (H-1) atau menghubungi WhatsApp resmi kami.', open: false },
+            { id: 6, category: 'Pembayaran', question: 'Metode pembayaran apa saja yang tersedia di Cafe Monstera?', answer: 'Kami melayani pembayaran secara tunai, selain itu kami juga menyediakan pembayaran non-tunai melalui QRIS dan transfer bank.', open: false }
+        ];
+
+        // 5. DATA TESTIMONI (Sesuai PDF 1 Hal 1 & PDF 2 Hal 11)
+        let testimonialItems = [
+            { id: 1, name: 'William carry', role: 'Mahasiswa', quote: 'Tempat nongkrong paling nyaman di Bondowoso! Ruangan indoor-nya ber-AC, sejuk, dan yang paling penting bebas asap rokok jadi tenang banget pas nugas atau kumpul bareng keluarga. Porsi makanan beratnya mengenyangkan dan harganya pas di kantong mahasiswa.', status: 'Aktif' },
+            { id: 2, name: 'Elena R.', role: 'Traveler', quote: 'Proses reservasi berjalan lancar dan mudah. Kami mendapatkan meja yang luar biasa di area outdoor dengan suasana asri dan dikelilingi tanaman hijau. Pengalaman yang menyenangkan, pasti akan kembali lagi!', status: 'Aktif' },
+            { id: 3, name: 'Liam O.', role: 'Mahasiswa', quote: 'Suasana terbaik di Monstera, tidak diragukan lagi. Staf yang sopan, kopi spesial, dan tanaman Monstera yang cantik dimana-mana.', status: 'Aktif' },
+            { id: 4, name: 'Samantha K.', role: 'Pekerja', quote: 'Makan disini rasanya seperti duduk di taman impian yang damai. Roti panggang dan es krimnya benar-benar luar biasa!', status: 'Aktif' }
+        ];
+
+        // State Aktif
+        let currentHomeFavTab = 'Minuman';
+        let currentTestimonialIdx = 0;
+        let currentGalleryFilter = 'Suasana Cafe';
+        let currentAdminMenuFilter = 'Semua';
+        let currentAdminGaleriFilter = 'Semua';
+        let currentAdminFaqFilter = 'Semua';
+        let isAdminLoggedIn = true; // Bisa langsung masuk atau klik Logout untuk uji halaman Login Admin
+        let activeModalType = null;
+        let activeModalEditId = null;
+
+        // Format Rupiah
+        const formatRp = (num) => 'Rp ' + Number(num).toLocaleString('id-ID');
+        const formatK = (num) => Math.round(num / 1000) + 'k';
+
+        // =====================================================================
+        // NAVIGASI & VIEWPORT SWITCHER (WEB DESKTOP)
+        function setViewportMode(mode) {
+            const btnDesktop = document.getElementById('btn-mode-desktop');
+            if (btnDesktop) {
+                btnDesktop.classList.add('bg-monstera-green', 'text-white');
+                btnDesktop.classList.remove('bg-white/10', 'text-gray-200');
+            }
+            showToast('Tampilan Web Desktop', 'success');
+        }
+
+        function toggleAdminPortal() {
+            const publicWrap = document.getElementById('public-site-wrapper');
+            const adminWrap = document.getElementById('admin-portal-wrapper');
+            const label = document.getElementById('admin-toggle-label');
+
+            if (adminWrap.classList.contains('hidden')) {
+                publicWrap.classList.add('hidden');
+                adminWrap.classList.remove('hidden');
+                label.textContent = 'Ke Website Utama';
+                if (isAdminLoggedIn) {
+                    document.getElementById('admin-login-screen').classList.add('hidden');
+                    document.getElementById('admin-dashboard-screen').classList.remove('hidden');
+                } else {
+                    document.getElementById('admin-login-screen').classList.remove('hidden');
+                    document.getElementById('admin-dashboard-screen').classList.add('hidden');
+                }
+                renderAllAdminSections();
+            } else {
+                adminWrap.classList.add('hidden');
+                publicWrap.classList.remove('hidden');
+                label.textContent = 'Panel Admin';
+                renderAllPublicSections();
+            }
+            document.getElementById('app-shell').scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigatePublic(pageId) {
+            document.querySelectorAll('.public-page').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById('page-' + pageId);
+            if (target) {
+                target.classList.remove('hidden');
+                target.classList.remove('animate-page');
+                void target.offsetWidth;
+                target.classList.add('animate-page');
+            }
+
+            // Update active state nav desktop
+            document.querySelectorAll('.nav-link').forEach(btn => {
+                if (btn.dataset.nav === pageId) {
+                    btn.classList.add('text-monstera-goldLight', 'font-semibold');
+                    btn.classList.remove('text-gray-200');
+                } else {
+                    btn.classList.remove('text-monstera-goldLight', 'font-semibold');
+                    btn.classList.add('text-gray-200');
+                }
+            });
+
+            // Update active state bottom nav mobile
+            document.querySelectorAll('.mnav-btn').forEach(btn => {
+                if (btn.dataset.mnav === pageId) {
+                    btn.classList.add('text-monstera-green');
+                } else {
+                    btn.classList.remove('text-monstera-green');
+                }
+            });
+
+            document.getElementById('app-shell').scrollTo({ top: 0, behavior: 'smooth' });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function toggleMobileDrawer() {
+            document.getElementById('mobile-drawer').classList.toggle('hidden');
+        }
+
+        function goToMenuCategory(catName) {
+            navigatePublic('menu');
+            setTimeout(() => {
+                const el = document.getElementById('menu-cat-' + catName.replace(/\s+/g, '-'));
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 120);
+        }
+
+        function handleGlobalSearch(query) {
+            if (!query.trim()) return;
+            navigatePublic('menu');
+            document.getElementById('menu-page-search').value = query;
+            renderMenuPageSections();
+        }
+
+        // =====================================================================
+        // RENDER PUBLIC SECTIONS
+        // =====================================================================
+        function renderHomeFavorites() {
+            const categories = ['Makanan', 'Minuman', 'Snacks', 'Dessert', 'Dimsum', 'Coffe', 'Non Coffe', 'Matcha & Tea'];
+            const tabsEl = document.getElementById('home-fav-tabs');
+            tabsEl.innerHTML = categories.map(cat => `
+                <button onclick="currentHomeFavTab='${cat}'; renderHomeFavorites()"
+                    class="w-full text-left px-3 py-2 rounded-md text-xs font-bold transition ${currentHomeFavTab === cat
+                        ? 'bg-monstera-gold text-white shadow-md'
+                        : 'bg-white text-gray-700 hover:bg-gray-100 border border-gray-100'}">
+                    ${cat}
+                </button>
+            `).join('');
+
+            let filtered = menuItems.filter(m => m.category === currentHomeFavTab);
+            if (filtered.length === 0) filtered = menuItems.slice(0, 6);
+
+            const gridEl = document.getElementById('home-fav-grid');
+            gridEl.innerHTML = filtered.slice(0, 6).map(item => `
+                <div onclick="navigatePublic('menu')" class="cursor-pointer bg-white rounded-xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-lg transition group">
+                    <div class="w-full aspect-[4/3] overflow-hidden bg-gray-100">
+                        <img src="${item.img}" onerror="this.src='https://placehold.co/320x220/1B5E3A/ffffff?text=Menu'" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <div class="p-3">
+                        <div class="flex items-start justify-between gap-2">
+                            <h4 class="font-bold text-gray-900 text-xs sm:text-sm">${item.name}</h4>
+                            <span class="text-amber-500 text-[10px] whitespace-nowrap">★★★★★</span>
+                        </div>
+                        <p class="text-[10px] sm:text-xs text-gray-400 mt-1">${formatRp(item.price)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderTestimonialSlider() {
+            if (!testimonialItems.length) return;
+            const item = testimonialItems[currentTestimonialIdx % testimonialItems.length];
+            document.getElementById('testi-quote').textContent = item.quote;
+            document.getElementById('testi-author').textContent = item.name;
+            document.getElementById('testi-role').textContent = item.role;
+            document.getElementById('testi-avatar').textContent = item.name.charAt(0).toUpperCase();
+        }
+
+        function nextTestimonial() {
+            currentTestimonialIdx = (currentTestimonialIdx + 1) % testimonialItems.length;
+            renderTestimonialSlider();
+        }
+
+        function prevTestimonial() {
+            currentTestimonialIdx = (currentTestimonialIdx - 1 + testimonialItems.length) % testimonialItems.length;
+            renderTestimonialSlider();
+        }
+
+        function renderMenuPageSections() {
+            const categories = [
+                { name: 'Makanan', banner: 'redesain/Our Menu Makanan.png.png' },
+                { name: 'Minuman', banner: 'redesain/Our Menu Minuman.png.png' },
+                { name: 'Snacks', banner: 'redesain/Our Menu Snacks.png.png' },
+                { name: 'Dimsum', banner: 'redesain/Our Menu Dimsum.png.png' },
+                { name: 'Coffe', banner: 'redesain/Our Menu Coffe.png.png' },
+                { name: 'Non Coffe', banner: 'redesain/Our Menu Non Coffe.png.png' },
+                { name: 'Dessert', banner: 'redesain/Our Menu Dessert.png' },
+                { name: 'Matcha & Tea', banner: 'redesain/Our Menu Matcha & Tea.png.png' }
+            ];
+
+            const pillContainer = document.getElementById('menu-page-filter-pills');
+            pillContainer.innerHTML = categories.map(c => `
+                <button onclick="goToMenuCategory('${c.name}')" class="px-3.5 py-1.5 rounded-full bg-white border border-gray-200 hover:bg-monstera-green hover:text-white text-xs font-semibold transition">
+                    ${c.name}
+                </button>
+            `).join('');
+
+            const searchVal = (document.getElementById('menu-page-search')?.value || '').toLowerCase();
+            const container = document.getElementById('our-menu-sections-container');
+
+            container.innerHTML = categories.map((cat, idx) => {
+                const items = menuItems.filter(m =>
+                    m.category === cat.name &&
+                    (m.name.toLowerCase().includes(searchVal) || m.desc.toLowerCase().includes(searchVal))
+                );
+                if (items.length === 0) return '';
+
+                const isReversed = idx % 2 === 1; // Layout zigzag persis PDF 1 Halaman 3 & 4!
+                return `
+                    <div id="menu-cat-${cat.name.replace(/\s+/g, '-')}" class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center pt-4">
+                        <div class="lg:col-span-4 ${isReversed ? 'lg:order-2' : ''}">
+                            <div class="rounded-3xl overflow-hidden shadow-xl h-80 sm:h-96 border-4 border-white">
+                                <img src="${cat.banner}" onerror="this.src='https://placehold.co/400x520/1B5E3A/ffffff?text=${encodeURIComponent(cat.name)}'" alt="${cat.name}" class="w-full h-full object-cover hover:scale-105 transition duration-500">
+                            </div>
+                        </div>
+                        <div class="lg:col-span-8 space-y-5 ${isReversed ? 'lg:order-1' : ''}">
+                            <div class="flex items-center gap-3">
+                                <span class="w-8 h-8 rounded-lg bg-emerald-50 text-monstera-green flex items-center justify-center"><i class="fa-solid fa-mug-hot text-sm"></i></span>
+                                <h2 class="text-2xl sm:text-3xl font-extrabold text-gray-900">${cat.name}</h2>
+                            </div>
+                            <div class="divide-y divide-gray-200">
+                                ${items.map(item => `
+                                    <div class="py-3.5 flex items-start justify-between gap-4 hover:bg-gray-50/80 px-2 rounded-xl transition">
+                                        <div>
+                                            <h4 class="font-bold text-gray-900 text-sm sm:text-base">${item.name}</h4>
+                                            <p class="text-xs text-gray-500 mt-1 leading-relaxed">${item.desc}</p>
+                                        </div>
+                                        <span class="font-extrabold text-monstera-gold text-sm sm:text-base shrink-0">${formatK(item.price)}</span>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderPublicGallery() {
+            const filterCats = ['Suasana Cafe', 'Outdoor (Meja 1–9)', 'Indoor (Meja 11–16)', 'Indoor AC (Meja 17–22)', 'Lantai 2 (23–28)'];
+            const listEl = document.getElementById('gallery-category-list');
+            listEl.innerHTML = filterCats.map(cat => {
+                const active = currentGalleryFilter === cat;
+                return `
+                    <button onclick="currentGalleryFilter='${cat}'; renderPublicGallery()" class="w-full flex items-center gap-3 py-1.5 text-left transition ${active ? 'text-monstera-gold font-bold' : 'text-gray-600 hover:text-monstera-green'}">
+                        <span class="w-4 h-4 rounded border flex items-center justify-center ${active ? 'bg-monstera-gold border-monstera-gold text-white' : 'border-gray-400'}">
+                            ${active ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
+                        </span>
+                        <span>${cat}</span>
+                    </button>
+                `;
+            }).join('');
+
+            const searchVal = (document.getElementById('gallery-search-input')?.value || '').toLowerCase();
+            let filtered = galleryItems.filter(g =>
+                g.title.toLowerCase().includes(searchVal) || g.category.toLowerCase().includes(searchVal)
+            );
+            // Jika user klik kategori selain Suasana Cafe (default tampil semua 6 foto utama sesuai PDF 1 Hal 6)
+            if (currentGalleryFilter !== 'Suasana Cafe') {
+                const byCat = filtered.filter(g => g.category === currentGalleryFilter);
+                if (byCat.length > 0) filtered = byCat;
+            } else {
+                filtered = filtered.slice(0, 6);
+            }
+
+            const gridEl = document.getElementById('public-gallery-grid');
+            gridEl.innerHTML = filtered.map(g => `
+                <div class="group space-y-2.5">
+                    <div class="rounded-2xl overflow-hidden shadow-md h-56 bg-gray-100 border border-gray-100">
+                        <img src="${g.img}" onerror="this.src='https://placehold.co/400x320/1B5E3A/ffffff?text=${encodeURIComponent(g.title)}'" alt="${g.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                    <h4 class="font-bold text-gray-900 text-sm">${g.title}</h4>
+                    <p class="text-xs text-gray-500">${g.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function renderPublicFaq() {
+            const gridEl = document.getElementById('public-faq-grid');
+            gridEl.innerHTML = faqItems.map((f, idx) => `
+                <div class="rounded-2xl border ${f.open ? 'bg-emerald-50/70 border-monstera-green/30' : 'bg-white border-gray-200'} p-5 transition shadow-xs">
+                    <button onclick="toggleFaqItem(${idx})" class="w-full flex items-center justify-between gap-4 text-left">
+                        <h4 class="font-bold text-gray-900 text-sm">${f.question}</h4>
+                        <span class="w-7 h-7 rounded-full flex items-center justify-center shrink-0 ${f.open ? 'bg-monstera-green text-white' : 'bg-gray-100 text-gray-700'}">
+                            <i class="fa-solid ${f.open ? 'fa-minus' : 'fa-plus'} text-xs"></i>
+                        </span>
+                    </button>
+                    ${f.open ? `<p class="text-xs text-gray-600 mt-3 leading-relaxed border-t border-gray-200/70 pt-3">${f.answer}</p>` : ''}
+                </div>
+            `).join('');
+        }
+
+        function toggleFaqItem(idx) {
+            faqItems[idx].open = !faqItems[idx].open;
+        }
+
+        function renderAllPublicSections() {
+            renderHomeFavorites();
+            renderTestimonialSlider();
+            renderMenuPageSections();
+            renderPublicGallery();
+        }
+
+        // =====================================================================
+        // FORM SUBMISSIONS (RESERVASI & NEWSLETTER)
+        // =====================================================================
+        function submitReservation(e) {
+            e.preventDefault();
+            const nama = document.getElementById('res-nama').value;
+            const seat = document.getElementById('res-seat').value;
+            showToast(`Reservasi atas nama ${nama} (${seat}) berhasil dicatat!`, 'success');
+            e.target.reset();
+        }
+
+        function submitNewsletter(e) {
+            e.preventDefault();
+            showToast('Terima kasih! Email Anda terdaftar untuk promo Monstera Eatery.', 'success');
+            e.target.reset();
+        }
+
+        function openVideoModal() {
+            document.getElementById('video-modal').classList.remove('hidden');
+        }
+        function closeVideoModal() {
+            document.getElementById('video-modal').classList.add('hidden');
+        }
+
+        // =====================================================================
+        // PANEL ADMIN FUNCTIONS (CRUD LENGKAP SESUAI PDF 2)
+        // =====================================================================
+        function handleAdminLogin(e) {
+            e.preventDefault();
+            isAdminLoggedIn = true;
+            document.getElementById('admin-login-screen').classList.add('hidden');
+            document.getElementById('admin-dashboard-screen').classList.remove('hidden');
+            showToast('Login berhasil! Selamat datang Administrator.', 'success');
+            renderAllAdminSections();
+        }
+
+        function handleAdminLogout() {
+            isAdminLoggedIn = false;
+            document.getElementById('admin-dashboard-screen').classList.add('hidden');
+            document.getElementById('admin-login-screen').classList.remove('hidden');
+            showToast('Anda telah keluar dari sesi Admin.', 'info');
+        }
+
+        function navigateAdmin(viewId) {
+            document.querySelectorAll('.admin-view').forEach(v => v.classList.add('hidden'));
+            const target = document.getElementById('admin-view-' + viewId);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.anav-btn').forEach(btn => {
+                if (btn.dataset.anav === viewId) {
+                    btn.classList.add('bg-white/15', 'text-white', 'font-bold');
+                    btn.classList.remove('text-emerald-100/80');
+                } else {
+                    btn.classList.remove('bg-white/15', 'text-white', 'font-bold');
+                    btn.classList.add('text-emerald-100/80');
+                }
+            });
+            renderAllAdminSections();
+        }
+
+        function handleAdminSearch(q) {
+            renderAdminMenuGrid();
+            renderAdminGaleriGrid();
+        }
+
+        function renderAdminMenuGrid() {
+            const cats = ['Semua', 'Makanan', 'Minuman', 'Snacks', 'Dimsum', 'Coffe', 'Dessert'];
+            document.getElementById('admin-menu-filter-pills').innerHTML = cats.map(c => `
+                <button onclick="currentAdminMenuFilter='${c}'; renderAdminMenuGrid()"
+                    class="px-4 py-1.5 rounded-full text-xs font-bold transition ${currentAdminMenuFilter === c
+                        ? 'bg-white text-monstera-green border-2 border-monstera-green shadow-xs'
+                        : 'bg-monstera-green text-white hover:bg-monstera-leaf'}">
+                    ${c}
+                </button>
+            `).join('');
+
+            const search = (document.getElementById('admin-global-search')?.value || '').toLowerCase();
+            const sort = document.getElementById('admin-menu-sort')?.value || 'newest';
+
+            let list = menuItems.filter(m =>
+                (currentAdminMenuFilter === 'Semua' || m.category === currentAdminMenuFilter) &&
+                m.name.toLowerCase().includes(search)
+            );
+
+            // Default tampilkan Dessert dulu jika Semua agar persis seperti screenshot PDF 2 Hal 3
+            if (currentAdminMenuFilter === 'Semua' && !search && sort === 'newest') {
+                const desserts = list.filter(m => m.category === 'Dessert');
+                const others = list.filter(m => m.category !== 'Dessert');
+                list = [...desserts, ...others];
+            } else if (sort === 'price-asc') {
+                list.sort((a, b) => a.price - b.price);
+            } else if (sort === 'price-desc') {
+                list.sort((a, b) => b.price - a.price);
+            }
+
+            document.getElementById('stat-total-menu').textContent = 80 + (menuItems.length - 36);
+            document.getElementById('admin-menu-cards-grid').innerHTML = list.slice(0, 6).map(item => `
+                <div class="bg-white rounded-3xl p-4 border-2 border-monstera-cardBorder shadow-sm flex items-center gap-4">
+                    <img src="${item.img}" onerror="this.src='https://placehold.co/150x150/1B5E3A/ffffff?text=Menu'" alt="${item.name}" class="w-24 h-24 rounded-full object-cover shrink-0 border-2 border-gray-100 shadow">
+                    <div class="space-y-1.5 min-w-0 flex-1">
+                        <span class="inline-block px-3 py-0.5 rounded-full border border-gray-300 text-[11px] font-semibold text-gray-600">${item.category}</span>
+                        <h4 class="font-extrabold text-gray-900 text-sm truncate">${item.name}</h4>
+                        <p class="font-bold text-gray-700 text-xs">${formatRp(item.price)}</p>
+                        <div class="flex items-center gap-2 pt-1">
+                            <button onclick="openAdminModal('menu', ${item.id})" class="px-4 py-1 rounded-full bg-amber-400 hover:bg-amber-500 text-white text-[11px] font-bold transition">Edit</button>
+                            <button onclick="deleteAdminItem('menu', ${item.id})" class="px-4 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition">Hapus</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminTentangGrid() {
+            document.getElementById('admin-tentang-grid').innerHTML = aboutCards.map(card => `
+                <div class="bg-white rounded-3xl overflow-hidden border-2 border-monstera-cardBorder shadow-sm flex flex-col justify-between">
+                    <div>
+                        <img src="${card.img}" onerror="this.src='https://placehold.co/400x220/1B5E3A/ffffff?text=Tentang+Kami'" alt="${card.title}" class="w-full h-44 object-cover">
+                        <div class="p-5 space-y-2">
+                            <span class="inline-block px-3 py-0.5 rounded-full bg-monstera-green text-white text-[11px] font-bold">${card.badge}</span>
+                            <h4 class="font-extrabold text-gray-900 text-base">${card.title}</h4>
+                            <p class="text-xs text-gray-600 leading-relaxed">${card.desc}</p>
+                        </div>
+                    </div>
+                    <div class="px-5 pb-5 flex items-center gap-2">
+                        <button onclick="openAdminModal('tentang', ${card.id})" class="px-4 py-1.5 rounded-full bg-amber-400 hover:bg-amber-500 text-white text-xs font-bold transition">Edit</button>
+                        <button onclick="deleteAdminItem('tentang', ${card.id})" class="px-4 py-1.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminGaleriGrid() {
+            const cats = ['Semua', 'Suasana Cafe', 'Outdoor', 'Indoor', 'Indoor AC', 'Lantai 2'];
+            document.getElementById('admin-galeri-filter-pills').innerHTML = cats.map(c => `
+                <button onclick="currentAdminGaleriFilter='${c}'; renderAdminGaleriGrid()"
+                    class="px-4 py-1.5 rounded-full text-xs font-bold transition ${currentAdminGaleriFilter === c
+                        ? 'bg-white text-monstera-green border-2 border-monstera-green'
+                        : 'bg-monstera-green text-white hover:bg-monstera-leaf'}">
+                    ${c}
+                </button>
+            `).join('');
+
+            const search = (document.getElementById('admin-global-search')?.value || '').toLowerCase();
+            let list = galleryItems.filter(g => {
+                const matchCat = currentAdminGaleriFilter === 'Semua' || g.category.toLowerCase().includes(currentAdminGaleriFilter.toLowerCase());
+                return matchCat && g.title.toLowerCase().includes(search);
+            });
+
+            // Tampilkan item Meja Nomor 8, 9, 16, 17, 28 + Suasana Cafe sesuai PDF 2 Hal 7
+            const ordered = [...list.filter(g => g.id === 1 || g.id >= 7), ...list.filter(g => g.id > 1 && g.id < 7)];
+            document.getElementById('stat-total-galeri').textContent = 33 + (galleryItems.length - 11);
+
+            document.getElementById('admin-galeri-grid').innerHTML = ordered.slice(0, 6).map(g => `
+                <div class="bg-white rounded-3xl p-4 border-2 border-monstera-cardBorder shadow-sm flex items-center gap-4">
+                    <img src="${g.img}" onerror="this.src='https://placehold.co/150x150/1B5E3A/ffffff?text=Galeri'" alt="${g.title}" class="w-24 h-24 rounded-full object-cover shrink-0 border-2 border-gray-100 shadow">
+                    <div class="space-y-1.5 min-w-0 flex-1">
+                        <span class="inline-block px-3 py-0.5 rounded-full bg-monstera-green text-white text-[10px] font-bold">${g.category.split(' ')[0]}</span>
+                        <h4 class="font-extrabold text-gray-900 text-sm truncate">${g.title}</h4>
+                        <p class="text-[11px] text-gray-500 line-clamp-2">${g.desc}</p>
+                        <div class="flex items-center gap-2 pt-1">
+                            <button onclick="openAdminModal('galeri', ${g.id})" class="px-4 py-1 rounded-full bg-amber-400 hover:bg-amber-500 text-white text-[11px] font-bold transition">Edit</button>
+                            <button onclick="deleteAdminItem('galeri', ${g.id})" class="px-4 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition">Hapus</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminFaqGrid() {
+            const cats = ['Semua', 'Fasilitas', 'Layanan', 'Reservasi', 'Pembayaran'];
+            document.getElementById('admin-faq-filter-pills').innerHTML = cats.map(c => `
+                <button onclick="currentAdminFaqFilter='${c}'; renderAdminFaqGrid()"
+                    class="px-4 py-1.5 rounded-full text-xs font-bold transition ${currentAdminFaqFilter === c
+                        ? 'bg-white text-monstera-green border-2 border-monstera-green'
+                        : 'bg-monstera-green text-white hover:bg-monstera-leaf'}">
+                    ${c}
+                </button>
+            `).join('');
+
+            const list = faqItems.filter(f => currentAdminFaqFilter === 'Semua' || f.category === currentAdminFaqFilter);
+            document.getElementById('admin-faq-grid').innerHTML = list.map(f => `
+                <div class="bg-white rounded-3xl p-5 border-2 border-monstera-cardBorder shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="space-y-2">
+                        <span class="inline-block px-3 py-0.5 rounded-full bg-monstera-green text-white text-[10px] font-bold">${f.category}</span>
+                        <h4 class="font-extrabold text-gray-900 text-sm leading-snug">${f.question}</h4>
+                        <p class="text-xs text-gray-500 leading-relaxed">${f.answer}</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openAdminModal('faq', ${f.id})" class="px-4 py-1 rounded-full bg-amber-400 hover:bg-amber-500 text-white text-[11px] font-bold transition">Edit</button>
+                        <button onclick="deleteAdminItem('faq', ${f.id})" class="px-4 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAdminTestimoniGrid() {
+            document.getElementById('admin-testimoni-grid').innerHTML = testimonialItems.map(t => `
+                <div class="bg-white rounded-3xl p-5 border-2 border-monstera-cardBorder shadow-sm flex flex-col justify-between space-y-4">
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-full bg-monstera-green text-white font-bold flex items-center justify-center text-xs">${t.name.charAt(0)}</div>
+                                <div>
+                                    <h4 class="font-bold text-gray-900 text-xs">${t.name}</h4>
+                                    <p class="text-[11px] text-gray-400">${t.role}</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-monstera-green text-[10px] font-bold">${t.status}</span>
+                        </div>
+                        <p class="text-xs text-gray-600 italic leading-relaxed">"${t.quote}"</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openAdminModal('testimoni', ${t.id})" class="px-4 py-1 rounded-full bg-amber-400 hover:bg-amber-500 text-white text-[11px] font-bold transition">Edit</button>
+                        <button onclick="deleteAdminItem('testimoni', ${t.id})" class="px-4 py-1 rounded-full bg-red-600 hover:bg-red-700 text-white text-[11px] font-bold transition">Hapus</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderAllAdminSections() {
+            renderAdminMenuGrid();
+            renderAdminTentangGrid();
+            renderAdminGaleriGrid();
+            renderAdminFaqGrid();
+            renderAdminTestimoniGrid();
+        }
+
+        // =====================================================================
+        // MODAL TAMBAH & EDIT DATA (CRUD INTERAKTIF)
+        // =====================================================================
+        function openAdminModal(type, editId) {
+            activeModalType = type;
+            activeModalEditId = editId;
+            const isEdit = editId !== null;
+            const titleEl = document.getElementById('modal-crud-title');
+            const fieldsEl = document.getElementById('modal-crud-fields');
+            const submitBtn = document.getElementById('modal-crud-submit-btn');
+
+            if (type === 'menu') {
+                const item = isEdit ? menuItems.find(m => m.id === editId) : { name: '', category: 'Dessert', price: '', stock: '' };
+                titleEl.textContent = isEdit ? 'Edit Menu' : 'Tambah Data Menu';
+                submitBtn.textContent = isEdit ? 'Update Menu' : 'Tambah Menu';
+                fieldsEl.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">${isEdit ? 'Ganti gambar' : 'Tambah gambar'}</label>
+                        <input type="file" accept="image/*" class="w-full bg-white rounded-full px-3 py-1.5 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Nama Menu</label>
+                        <input type="text" id="crud-menu-name" required value="${item.name}" placeholder="Isi Menu" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Kategori</label>
+                        <select id="crud-menu-cat" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                            ${['Makanan', 'Minuman', 'Snacks', 'Dimsum', 'Coffe', 'Non Coffe', 'Dessert', 'Matcha & Tea'].map(c => `<option value="${c}" ${item.category === c ? 'selected' : ''}>${c}</option>`).join('')}
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Harga</label>
+                        <input type="number" id="crud-menu-price" required value="${item.price}" placeholder="Masukkan Harga Contoh: 16000" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Stok</label>
+                        <input type="number" id="crud-menu-stock" required value="${item.stock}" placeholder="Isi Stok" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                `;
+            } else if (type === 'tentang') {
+                const item = isEdit ? aboutCards.find(c => c.id === editId) : { title: '', badge: 'Sejarah', desc: '' };
+                titleEl.textContent = isEdit ? 'Edit Tentang Kami' : 'Tambah Data Tentang Kami';
+                submitBtn.textContent = isEdit ? 'Update Tentang Kami' : 'Tambah Tentang Kami';
+                fieldsEl.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Judul / Bagian</label>
+                        <input type="text" id="crud-tentang-title" required value="${item.title}" placeholder="Contoh: Sejarah Singkat Cafe Monstera" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Kategori Label</label>
+                        <input type="text" id="crud-tentang-badge" required value="${item.badge}" placeholder="Contoh: Visi dan Misi" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Deskripsi Lengkap</label>
+                        <textarea id="crud-tentang-desc" rows="3" required placeholder="Isi deskripsi..." class="w-full bg-white rounded-2xl px-4 py-2 text-xs focus:outline-none">${item.desc}</textarea>
+                    </div>
+                `;
+            } else if (type === 'galeri') {
+                const item = isEdit ? galleryItems.find(g => g.id === editId) : { title: '', desc: '', category: 'Suasana Cafe' };
+                titleEl.textContent = isEdit ? 'Edit Galeri' : 'Tambah Data Galeri';
+                submitBtn.textContent = isEdit ? 'Update Galeri' : 'Tambah Galeri';
+                fieldsEl.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">${isEdit ? 'Ganti gambar' : 'Tambah gambar'}</label>
+                        <input type="file" accept="image/*" class="w-full bg-white rounded-full px-3 py-1.5 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Judul Foto</label>
+                        <input type="text" id="crud-galeri-title" required value="${item.title}" placeholder="Isi judul gambar contoh: Suasana Indoor Cafe" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Deskripsi</label>
+                        <input type="text" id="crud-galeri-desc" required value="${item.desc}" placeholder="Isi Deskripsi" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                `;
+            } else if (type === 'faq') {
+                const item = isEdit ? faqItems.find(f => f.id === editId) : { question: '', answer: '', category: 'Layanan' };
+                titleEl.textContent = isEdit ? 'Edit Data FAQ' : 'Tambah Data FAQ';
+                submitBtn.textContent = isEdit ? 'Update FAQ' : 'Tambah FAQ';
+                fieldsEl.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Isi Pertanyaan</label>
+                        <input type="text" id="crud-faq-q" required value="${item.question}" placeholder="Isi pertanyaan..." class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Isi Jawaban</label>
+                        <input type="text" id="crud-faq-a" required value="${item.answer}" placeholder="Isi jawaban..." class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                `;
+            } else if (type === 'testimoni') {
+                const item = isEdit ? testimonialItems.find(t => t.id === editId) : { name: '', role: '', quote: '' };
+                titleEl.textContent = isEdit ? 'Edit Data Testimoni' : 'Tambah Data Testimoni';
+                submitBtn.textContent = isEdit ? 'Update Testimoni' : 'Tambah Testimoni';
+                fieldsEl.innerHTML = `
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Nama Pelanggan</label>
+                        <input type="text" id="crud-testi-name" required value="${item.name}" placeholder="Masukkan nama pelanggan" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Profesi</label>
+                        <input type="text" id="crud-testi-role" required value="${item.role}" placeholder="Isi profesi" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-[#153B26] mb-1">Isi Testimoni</label>
+                        <input type="text" id="crud-testi-quote" required value="${item.quote}" placeholder="Isi testimoni" class="w-full bg-white rounded-full px-4 py-2 text-xs focus:outline-none">
+                    </div>
+                `;
+            }
+
+            document.getElementById('admin-crud-modal').classList.remove('hidden');
+        }
+
+        function closeAdminModal() {
+            document.getElementById('admin-crud-modal').classList.add('hidden');
+        }
+
+        function saveAdminModalData(e) {
+            e.preventDefault();
+            const isEdit = activeModalEditId !== null;
+
+            if (activeModalType === 'menu') {
+                const name = document.getElementById('crud-menu-name').value;
+                const category = document.getElementById('crud-menu-cat').value;
+                const price = Number(document.getElementById('crud-menu-price').value);
+                const stock = Number(document.getElementById('crud-menu-stock').value);
+                if (isEdit) {
+                    const idx = menuItems.findIndex(m => m.id === activeModalEditId);
+                    menuItems[idx] = { ...menuItems[idx], name, category, price, stock };
+                } else {
+                    menuItems.unshift({ id: Date.now(), name, category, price, stock, desc: 'Menu spesial terbaru dari Cafe Monstera.', img: 'redesain/Our Menu Makanan.png.png' });
+                }
+            } else if (activeModalType === 'tentang') {
+                const title = document.getElementById('crud-tentang-title').value;
+                const badge = document.getElementById('crud-tentang-badge').value;
+                const desc = document.getElementById('crud-tentang-desc').value;
+                if (isEdit) {
+                    const idx = aboutCards.findIndex(c => c.id === activeModalEditId);
+                    aboutCards[idx] = { ...aboutCards[idx], title, badge, desc };
+                } else {
+                    aboutCards.push({ id: Date.now(), title, badge, desc, img: 'redesain/About Us.png.png' });
+                }
+            } else if (activeModalType === 'galeri') {
+                const title = document.getElementById('crud-galeri-title').value;
+                const desc = document.getElementById('crud-galeri-desc').value;
+                if (isEdit) {
+                    const idx = galleryItems.findIndex(g => g.id === activeModalEditId);
+                    galleryItems[idx] = { ...galleryItems[idx], title, desc };
+                } else {
+                    galleryItems.unshift({ id: Date.now(), title, desc, category: 'Suasana Cafe', img: 'redesain/Admin Kelola Galeri Suasana Cafe.png.jpeg' });
+                }
+            } else if (activeModalType === 'faq') {
+                const question = document.getElementById('crud-faq-q').value;
+                const answer = document.getElementById('crud-faq-a').value;
+                if (isEdit) {
+                    const idx = faqItems.findIndex(f => f.id === activeModalEditId);
+                    faqItems[idx] = { ...faqItems[idx], question, answer };
+                } else {
+                    faqItems.push({ id: Date.now(), category: 'Layanan', question, answer, open: true });
+                }
+            } else if (activeModalType === 'testimoni') {
+                const name = document.getElementById('crud-testi-name').value;
+                const role = document.getElementById('crud-testi-role').value;
+                const quote = document.getElementById('crud-testi-quote').value;
+                if (isEdit) {
+                    const idx = testimonialItems.findIndex(t => t.id === activeModalEditId);
+                    testimonialItems[idx] = { ...testimonialItems[idx], name, role, quote };
+                } else {
+                    testimonialItems.unshift({ id: Date.now(), name, role, quote, status: 'Aktif' });
+                }
+            }
+
+            closeAdminModal();
+            renderAllAdminSections();
+            renderAllPublicSections();
+            showToast(isEdit ? 'Data berhasil diperbarui!' : 'Data baru berhasil ditambahkan!', 'success');
+        }
+
+        function deleteAdminItem(type, id) {
+            if (type === 'menu') menuItems = menuItems.filter(m => m.id !== id);
+            if (type === 'tentang') aboutCards = aboutCards.filter(c => c.id !== id);
+            if (type === 'galeri') galleryItems = galleryItems.filter(g => g.id !== id);
+            if (type === 'faq') faqItems = faqItems.filter(f => f.id !== id);
+            if (type === 'testimoni') testimonialItems = testimonialItems.filter(t => t.id !== id);
+
+            renderAllAdminSections();
+            renderAllPublicSections();
+            showToast('Item berhasil dihapus.', 'info');
+        }
+
+        // =====================================================================
+        // TOAST HELPER
+        // =====================================================================
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const bg = type === 'success' ? 'bg-monstera-green' : 'bg-gray-900';
+            toast.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-2.5 animate-page border border-white/15`;
+            toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-circle-check text-emerald-300' : 'fa-circle-info text-amber-300'}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Inisialisasi saat halaman siap
+        window.addEventListener('DOMContentLoaded', () => {
+            renderAllPublicSections();
+            renderAllAdminSections();
+        });
+    </script>
+</body>
+</html>
